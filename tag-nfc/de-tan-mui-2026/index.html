@@ -1,8 +1,549 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bộ 8 Dê Tết – In Gì Đây</title><meta property="og:title" content="Bộ 8 Dê Tết – In Gì Đây"><meta property="og:image" content="https://ingiday-3dprinting.github.io/tag-nfc/de-tan-mui-2026/v/1.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="de.css"></head><body>
-<div class="top">In Gì Đây · 3D Printing</div>
-<h1>Bộ 8 Dê Tết Đinh Mùi</h1><div class="sub">Chạm vào mỗi bé để nghe lời chúc</div>
-<div class="grid"><a href="1/"><img src="v/1.jpg" alt="Dê An Khang"><span>Dê An Khang</span></a><a href="2/"><img src="v/2.jpg" alt="Dê Lì Xì"><span>Dê Lì Xì</span></a><a href="3/"><img src="v/3.jpg" alt="Dê Phát Tài"><span>Dê Phát Tài</span></a><a href="4/"><img src="v/4.jpg" alt="Dê Như Ý"><span>Dê Như Ý</span></a><a href="5/"><img src="v/5.jpg" alt="Dê Tài Lộc"><span>Dê Tài Lộc</span></a><a href="6/"><img src="v/6.jpg" alt="Dê Học Giỏi"><span>Dê Học Giỏi</span></a><a href="7/"><img src="v/7.jpg" alt="Dê Hạnh Phúc"><span>Dê Hạnh Phúc</span></a><a href="8/"><img src="v/8.jpg" alt="Dê Thăng Tiến"><span>Dê Thăng Tiến</span></a></div>
-<div class="foot">Móc khóa NFC in 3D · <a href="https://facebook.com/ingiday">In Gì Đây</a></div></body></html>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thiệp Tết NFC – In Gì Đây</title>
+<meta property="og:title" content="Thiệp Tết NFC – In Gì Đây">
+<meta name="description" content="Tự thiết kế thiệp Tết cho móc khóa Dê NFC: chọn dê, nền, biểu tượng, lời chúc và vòng quay lì xì.">
+<meta property="og:image" content="https://ingiday-3dprinting.github.io/tag-nfc/de-tan-mui-2026/anh/de-2.webp">
+<meta name="theme-color" content="#B3101F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Dancing+Script:wght@700&family=Lobster&display=swap" rel="stylesheet">
+<style>
+  :root{--do:#C8102E;--dodam:#8E0B1F;--vang:#F6C945;--kem:#FFF6E3;--chu:#5A1010}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Quicksand,system-ui,sans-serif;color:var(--chu);background:var(--kem);min-height:100vh;
+       background-image:radial-gradient(circle at 12% 6%,#F6C94533 0 110px,transparent 111px),radial-gradient(circle at 92% 92%,#C8102E1a 0 150px,transparent 151px)}
+  .hide{display:none!important}
+  button{font-family:inherit}
+  .brand{display:flex;justify-content:center}
+  .brand span{background:var(--do);color:#FFE9A8;border:2px solid var(--vang);border-top:0;border-radius:0 0 14px 14px;padding:6px 16px;font-weight:700;font-size:14px}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:16px;
+       border-radius:16px;padding:13px 10px;border:2.5px solid var(--do);color:var(--do);background:#fff;cursor:pointer}
+  .btn.main{background:var(--do);color:#FFE9A8}
+  .btn.vang{background:linear-gradient(180deg,#FFE27A,#F2B705);color:#7A0C16;border-color:#C98A00;box-shadow:0 4px 0 #A86F00}
+  .btn:active{transform:translateY(2px)}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .row{display:flex;gap:10px;margin-top:12px}
+
+  /* ===== Tam thiep (dung chung trinh tao + nguoi nhan) ===== */
+  .card{position:relative;aspect-ratio:300/440;border-radius:18px;overflow:hidden;container-type:inline-size;
+        box-shadow:0 8px 22px #5A101033;background-size:cover;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .card .deco{position:absolute;inset:0;background-size:100% 100%;pointer-events:none}
+  .card .goat{position:absolute;left:50%;top:1.5%;width:70%;transform:translateX(-50%);filter:drop-shadow(0 2cqw 2cqw #0004);pointer-events:none}
+  .card .msg{position:absolute;left:7%;right:7%;top:55%;bottom:4.5%;border-radius:5cqw;padding:3cqw 4.5cqw 2.6cqw;display:flex;flex-direction:column;text-align:center}
+  .card .mt{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;white-space:pre-wrap;word-break:break-word;line-height:1.22;font-weight:700}
+  .card .from{font-size:4.6cqw;font-weight:700;text-align:right;margin-top:1cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .ic{position:absolute;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;touch-action:none}
+  .card .ic svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1cqw 1cqw #0003);pointer-events:none}
+  .card.edit .ic{cursor:grab}
+  .card.edit .ic.sel{outline:2px dashed #fff;outline-offset:1px;border-radius:8px;box-shadow:0 0 0 4px #0002}
+  .card .ic .x{position:absolute;right:-11px;top:-11px;width:24px;height:24px;border-radius:50%;background:#7A0C16;color:#fff;border:2px solid #fff;
+               font:700 15px/18px Quicksand,sans-serif;text-align:center;padding:0;display:none;cursor:pointer}
+  .card.edit .ic.sel .x{display:block}
+
+  /* ===== Trinh tao ===== */
+  #make .wrap{max-width:460px;margin:0 auto;padding:0 14px 40px}
+  .stage{position:sticky;top:0;z-index:5;padding:10px 0 8px;background:var(--kem);box-shadow:0 8px 10px -6px #5A101030;margin:0 -14px;padding-left:14px;padding-right:14px}
+  .stage .card{width:min(100%,330px,calc(46svh*300/440));margin:0 auto}
+  .stage .tip{text-align:center;font-size:12px;font-weight:700;opacity:.7;margin-top:5px}
+  .box{background:#fff;border:2.5px solid var(--do);border-radius:20px;padding:14px;margin-top:14px;box-shadow:0 5px 0 #C8102E22}
+  .box h2{margin:0 0 8px;font-size:17px;color:var(--do);display:flex;align-items:center;gap:8px}
+  .box h2 small{font-size:12px;opacity:.7;margin-left:auto;color:var(--chu)}
+  .goats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .goats button{border:2.5px solid #EBC9A0;background:#FFF9EC;border-radius:14px;padding:4px 2px 5px;cursor:pointer;color:var(--chu);font-weight:700;font-size:11.5px;line-height:1.15}
+  .goats img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+  .goats button.on,.bgs button.on,.fonts button.on{border-color:var(--do);box-shadow:0 0 0 3px #C8102E40}
+  .bgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .bgs button{aspect-ratio:3/4;border-radius:12px;border:2.5px solid #EBC9A0;cursor:pointer;position:relative;overflow:hidden;padding:0;background-size:cover}
+  .bgs button span{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;font-weight:700;background:#fffc;color:var(--chu);padding:2px 0}
+  .bgs button i{position:absolute;inset:0;background-size:100% 100%}
+  .icons{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+  .icons button{aspect-ratio:1;border-radius:10px;border:2px solid #EBC9A0;background:#FFF9EC;padding:3px;cursor:pointer}
+  .icons button svg{width:100%;height:100%;display:block;pointer-events:none}
+  .icons.full button{opacity:.4}
+  .hint{font-size:12.5px;font-weight:600;opacity:.75;margin-top:6px;line-height:1.4}
+  label{display:block;font-weight:700;margin:10px 0 5px;color:var(--do)}
+  textarea,input,select{width:100%;font:600 16px Quicksand,system-ui,sans-serif;color:var(--chu);padding:10px 12px;border-radius:12px;border:2px solid #C8102E55;background:#fff;outline:none}
+  textarea:focus,input:focus,select:focus{border-color:var(--vang)}
+  textarea{resize:vertical;min-height:70px}
+  .fonts{display:flex;gap:8px}
+  .fonts button{flex:1;border:2.5px solid #EBC9A0;background:#FFF9EC;border-radius:12px;padding:8px 4px;font-size:18px;cursor:pointer;color:var(--chu)}
+  .sw{display:flex;align-items:center;gap:10px;font-weight:700}
+  .sw input{display:none}
+  .sw i{width:50px;height:28px;border-radius:99px;background:#ddd;position:relative;transition:.2s;flex:none}
+  .sw i:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:.2s}
+  .sw input:checked+i{background:var(--do)}
+  .sw input:checked+i:after{left:25px}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .slot{display:flex;gap:6px;align-items:center}
+  .slot b{width:14px;font-size:13px;text-align:center;color:var(--do)}
+  .slot select{padding:7px 4px;font-size:14px;min-width:0}
+  .slot button{flex:none;width:30px;height:34px;border-radius:10px;border:2px solid #C8102E55;background:#fff;color:var(--do);font-weight:700;font-size:18px;cursor:pointer}
+  .odds{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+  .odds span{background:#FFF1C9;border:1.5px solid #E8B93A;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+  .meter{height:10px;border-radius:99px;background:#C8102E22;overflow:hidden}
+  .meter i{display:block;height:100%;background:linear-gradient(90deg,#F2B705,#E08A2E);width:0;transition:width .2s}
+  .meter.warn i{background:#E08A2E}.meter.full i{background:#C0392B}
+  .count{font-size:13px;font-weight:700;margin-top:6px}
+  .count.warn{color:#B35C00}.count.err{color:#C0392B}
+  .out{word-break:break-all;background:var(--kem);border-radius:12px;padding:10px;font-size:13px;margin-top:10px;font-weight:600}
+  ol{padding-left:20px;line-height:1.6;font-weight:600;margin:4px 0 0}
+  .foot{text-align:center;font-size:13px;margin:22px 0 10px;opacity:.85;font-weight:600}
+  .foot a{color:var(--do);font-weight:700}
+
+  /* ===== Nguoi nhan ===== */
+  #view{min-height:100svh;display:flex;flex-direction:column;align-items:center;background-size:cover;background-attachment:fixed}
+  #view .card{width:min(100vw,calc((100svh - 118px)*300/440));border-radius:0 0 22px 22px;margin-top:0;animation:mo .9s cubic-bezier(.2,.9,.3,1.2) both}
+  @media (min-width:520px){#view .card{border-radius:22px;margin-top:14px;width:min(420px,calc((100svh - 140px)*300/440));outline:3px solid #F6C94599}}
+  @keyframes mo{0%{transform:scale(.85) rotateX(35deg);opacity:0}100%{transform:none;opacity:1}}
+  #view .act{width:min(92vw,420px);padding:12px 0 0}
+  #view .act .btn{width:100%;font-size:18px;padding:14px}
+  #view .foot{margin:12px 0 max(14px,env(safe-area-inset-bottom));padding:6px 14px;border-radius:99px;background:#fffd;opacity:1}
+  .ownerbar{width:min(92vw,420px);background:#fffe;border:2.5px solid var(--do);border-radius:18px;padding:12px;margin-top:12px}
+  .ownerbar b{display:block;color:var(--do)}
+  .ownerbar p{margin:2px 0 0;font-size:13px;font-weight:600}
+  .petal{position:fixed;top:-40px;width:22px;height:22px;pointer-events:none;z-index:20;animation:roi linear forwards}
+  @keyframes roi{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
+
+  /* ===== Vong quay + popup ===== */
+  .ov{position:fixed;inset:0;z-index:30;background:#2a0006cc;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  .ov h3{color:#FFE9A8;margin:0 0 12px;font-size:22px;text-align:center}
+  .wheel{position:relative;width:min(84vw,360px);aspect-ratio:1}
+  .wheel svg{width:100%;height:100%;display:block}
+  .wheel .rot{position:absolute;inset:0;transform-origin:50% 50%}
+  .wheel .hub{position:absolute;left:50%;top:50%;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#F6C945;border:3px solid #8E0B1F;display:grid;place-items:center;font-weight:700;color:#8E0B1F;font-size:14px}
+  .wheel .ptr{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:34px;height:40px;z-index:2;filter:drop-shadow(0 2px 2px #0006)}
+  .ov .row{width:min(84vw,360px)}
+  .pop{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:#0006}
+  .pop .in{background:linear-gradient(180deg,#FFF6E3,#FFE6A8);border:3px solid var(--vang);border-radius:24px;padding:22px 18px 16px;text-align:center;max-width:360px;width:100%;box-shadow:0 10px 30px #0006;animation:pp .45s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes pp{from{transform:scale(.6);opacity:0}}
+  .pop .big{font-size:30px;font-weight:700;color:var(--do);margin:6px 0}
+  .pop p{margin:6px 0 0;font-weight:600}
+  canvas#conf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--do);color:#FFE9A8;padding:10px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:50;pointer-events:none;text-align:center;width:max-content;max-width:90vw}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ===== NGUOI NHAN ===== -->
+<section id="view" class="hide">
+  <div class="card" id="vCard"></div>
+  <div class="act">
+    <button class="btn vang hide" id="vSpin">🧧 Quay lì xì</button>
+  </div>
+  <div class="ownerbar hide" id="ownerBar">
+    <b>Bản xem trước thiệp</b>
+    <p>Ưng rồi thì chép link, mở NFC Tools › Ghi › Thêm bản ghi › URL / URI › dán › Ghi.</p>
+    <div class="row"><button class="btn" id="bEdit">Sửa lại</button><button class="btn main" id="bCopy2">Chép link</button></div>
+  </div>
+  <div class="foot">Thiệp NFC in 3D bởi <a href="https://facebook.com/ingiday">In Gì Đây</a> · <a href="./" id="vMake">Tạo thiệp cho người thân</a></div>
+</section>
+
+<!-- ===== TRINH TAO ===== -->
+<section id="make" class="hide">
+  <div class="brand"><span>In Gì Đây · Thiệp Tết NFC</span></div>
+  <div class="wrap">
+    <div class="stage">
+      <div class="card edit" id="eCard"></div>
+      <div class="tip">Kéo biểu tượng để đổi chỗ · chạm giữ hoặc bấm × để xóa</div>
+    </div>
+
+    <div class="box"><h2>1. Chọn dê</h2><div class="goats" id="eGoats"></div></div>
+    <div class="box"><h2>2. Phông nền</h2><div class="bgs" id="eBgs"></div></div>
+    <div class="box"><h2>3. Biểu tượng Tết <small id="eIcN">0/4</small></h2><div class="icons" id="eIcons"></div>
+      <div class="hint">Chạm để thêm vào thiệp (tối đa 4), rồi kéo thả trên thiệp.</div></div>
+    <div class="box"><h2>4. Lời chúc</h2>
+      <textarea id="eMsg" maxlength="160" rows="3"></textarea>
+      <div class="hint">Giữ lời chúc có sẵn thì link ngắn nhất.</div>
+      <label for="eFrom">Từ: (không bắt buộc)</label>
+      <input id="eFrom" maxlength="24" placeholder="VD: Hiếu">
+      <label>Kiểu chữ</label>
+      <div class="fonts" id="eFonts"></div>
+    </div>
+    <div class="box"><h2>5. Vòng quay lì xì</h2>
+      <label class="sw"><input type="checkbox" id="eSpin"><i></i>Bật vòng quay cho người nhận</label>
+      <div id="eSpinBox" class="hide">
+        <div class="slots" id="eSlots"></div>
+        <div class="row"><button class="btn" id="eAdd" style="font-size:15px;padding:9px">+ Thêm ô</button><button class="btn" id="eTry" style="font-size:15px;padding:9px">Thử quay</button></div>
+        <div class="odds" id="eOdds"></div>
+        <div class="hint">Mỗi ô có khả năng ra bằng nhau. Muốn giá trị nào dễ trúng thì đặt nhiều ô cùng giá trị đó. Người nhận quay thoải mái, không giới hạn lượt.</div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="meter" id="meter"><i></i></div>
+      <div class="count" id="count"></div>
+      <div class="row"><button class="btn" id="bPrev">Xem trước</button><button class="btn main" id="bCopy">Chép link</button></div>
+      <div class="out hide" id="out"></div>
+    </div>
+    <div class="box"><h2>Ghi vào móc khóa (app NFC Tools)</h2>
+      <ol>
+        <li>Mở NFC Tools → tab <b>Ghi</b> → <b>Thêm bản ghi</b></li>
+        <li>Chọn <b>URL / URI</b> → dán link vừa chép → ✓</li>
+        <li>Bấm <b>Ghi</b> → áp điện thoại vào mặt sau móc khóa</li>
+        <li><b>KHÔNG</b> chọn <b>Khóa</b> tag (khóa vĩnh viễn, không sửa được thiệp nữa)</li>
+      </ol>
+    </div>
+    <div class="foot">Móc khóa Dê NFC in 3D bởi <a href="https://facebook.com/ingiday">In Gì Đây – 3D Printing</a></div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const SHORT = "https://ingiday-3dprinting.github.io/l/";   // link ngan ghi vao tag, /l/ tu chuyen sang trang nay
+const BASE = location.origin + location.pathname;
+const LIM1 = 136, LIM2 = 490;                                // NTAG213 / NTAG215
+
+// ===== 8 con de (KHONG doi thu tu: ma trong link) =====
+const GOATS = ["Dê An Khang","Dê Lì Xì","Dê Phát Tài","Dê Như Ý","Dê Tài Lộc","Dê Học Giỏi","Dê Hạnh Phúc","Dê Thăng Tiến"];
+const MSGS = ["An khang thịnh vượng, vạn sự như ý!","Lì xì đầy túi, năm mới phơi phới!","Tiền vô như nước, năm mới phát tài!",
+  "Năm mới như ý, vui vẻ cả năm!","Tài lộc đầy nhà, may mắn quanh năm!","Học hành tấn tới, điểm cao vút trời!",
+  "Năm mới hạnh phúc, yêu thương đong đầy!","Công việc thăng tiến, lương thưởng tăng vèo!"];
+const DEFBG = [0,3,1,2,1,5,2,3];
+const goatSrc = g => "anh/de-" + (g+1) + ".webp";
+const FONTS = [["Quicksand",1],["'Dancing Script'",1.18],["Lobster",1.05]];
+
+// ===== Ve SVG =====
+const svgURI = s => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 440" preserveAspectRatio="none">' + s + '</svg>') + '")';
+function hoa(x, y, r, canh, nhuy, xoay = 0){
+  let s = `<g transform="translate(${x} ${y}) rotate(${xoay})">`;
+  for (let i = 0; i < 5; i++) s += `<ellipse cy="${-r*.55}" rx="${r*.42}" ry="${r*.58}" fill="${canh}" transform="rotate(${i*72})"/>`;
+  return s + `<circle r="${r*.26}" fill="${nhuy}"/></g>`;
+}
+const canh = (d, w = 5) => `<path d="${d}" stroke="#5B2D0C" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+function phaoHoa(x, y, r, m){
+  let s = "";
+  for (let i = 0; i < 14; i++){ const a = i*Math.PI/7, c = m[i % m.length];
+    s += `<line x1="${x+Math.cos(a)*r*.25}" y1="${y+Math.sin(a)*r*.25}" x2="${x+Math.cos(a)*r}" y2="${y+Math.sin(a)*r}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x+Math.cos(a)*r*1.12}" cy="${y+Math.sin(a)*r*1.12}" r="2.2" fill="${c}"/>`; }
+  return s;
+}
+const sao = (x, y, r, c) => `<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${c}"/>`;
+const may = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"><path d="M-30 0a12 12 0 0 1 22-7a14 14 0 0 1 26 0a11 11 0 0 1 14 8z"/><path d="M-6 -4a6 6 0 1 1 8 4"/></g>`;
+const maiCanh = (lat) => {   // nhanh mai goc tren + cum hoa
+  const f = lat ? (x => 300 - x) : (x => x);
+  return canh(`M${f(-5)} 60Q${f(60)} 55 ${f(95)} 20M${f(40)} 58Q${f(70)} 80 ${f(120)} 78`) +
+    [[95,20,15],[60,52,13],[120,78,14],[30,62,11],[85,74,10]].map(([x,y,r],i)=>hoa(f(x),y,r,"#FFD21F","#E07A00",i*17)).join("");
+};
+const BGS = [
+  {n:"Đỏ hoa mai", t:1, css:"linear-gradient(160deg,#D7192D,#9C0F22)",
+   d: maiCanh(0) + canh("M305 380Q250 390 215 430",5) + [[215,430,14],[250,392,13],[282,386,11]].map(([x,y,r])=>hoa(x,y,r,"#FFD21F","#E07A00")).join("")},
+  {n:"Vàng kim", t:0, css:"radial-gradient(circle at 50% 28%,#FFF6C2,#F6C945 55%,#D99A0B)",
+   d: Array.from({length:12},(_,i)=>`<line x1="150" y1="125" x2="${150+Math.cos(i*Math.PI/6)*400}" y2="${125+Math.sin(i*Math.PI/6)*400}" stroke="#fff" stroke-opacity=".18" stroke-width="16"/>`).join("") +
+      [[30,40,9],[270,70,7],[40,250,6],[268,232,8],[150,20,5]].map(([x,y,r])=>sao(x,y,r,"#fff")).join("") + hoa(28,410,16,"#D7192D","#F6C945") + hoa(272,412,14,"#D7192D","#F6C945",30)},
+  {n:"Hồng đào", t:0, css:"linear-gradient(170deg,#FFE6EB,#F7A9BE)",
+   d: canh("M310 30Q240 40 205 5M300 70Q255 80 225 60",5) + [[205,8,15],[240,36,13],[225,60,12],[275,58,11],[262,22,10]].map(([x,y,r],i)=>hoa(x,y,r,"#FF8FAB","#C2185B",i*23)).join("") +
+      [[30,400,14],[60,425,11],[16,372,10]].map(([x,y,r])=>hoa(x,y,r,"#FF8FAB","#C2185B")).join("")},
+  {n:"Đỏ pháo hoa", t:1, css:"radial-gradient(circle at 50% 0%,#E3263A,#8A0A1C 72%)",
+   d: phaoHoa(48,60,38,["#FFD43B","#FFE9A8"]) + phaoHoa(255,45,30,["#FFD43B","#FF9E3D"]) + phaoHoa(262,395,26,["#FFD43B"]) +
+      [[150,30,6],[110,95,4],[200,110,5],[30,330,5]].map(([x,y,r])=>sao(x,y,r,"#FFE9A8")).join("")},
+  {n:"Kem hoa văn", t:0, css:"#FFF3D6",
+   d: '<rect x="9" y="9" width="282" height="422" rx="14" fill="none" stroke="#B3261E" stroke-width="4"/><rect x="17" y="17" width="266" height="406" rx="10" fill="none" stroke="#C98A00" stroke-width="1.6" stroke-dasharray="6 4"/>' +
+      [[40,40],[260,40],[40,400],[260,400]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="none" stroke="#B3261E" stroke-width="2.4"><circle r="13"/><circle r="6"/><path d="M-13 0h-9M13 0h9M0 -13v-9M0 13v9"/></g>`).join("") +
+      may(150,26,.9,"#C98A00") + may(70,230,.7,"#E8C47A") + may(235,300,.7,"#E8C47A")},
+  {n:"Xanh ngọc", t:0, css:"linear-gradient(165deg,#D8F5EC,#7FCFBA)",
+   d: may(60,50,1.1,"#E0A500") + may(240,40,.9,"#E0A500") + may(250,410,1,"#E0A500") + may(45,395,.8,"#E0A500") +
+      [[150,22,6],[20,200,5],[282,210,5]].map(([x,y,r])=>sao(x,y,r,"#fff")).join("")},
+  {n:"Đêm giao thừa", t:1, css:"linear-gradient(180deg,#1E0B3D,#4B1E78)",
+   d: phaoHoa(60,70,40,["#FFD43B","#FF6B9A"]) + phaoHoa(245,55,32,["#7FE3FF","#FFD43B"]) + phaoHoa(255,380,24,["#FF6B9A","#FFE9A8"]) +
+      Array.from({length:16},(_,i)=>sao((i*67+23)%290+5,(i*113+41)%430+5,2+(i%3),"#fff")).join("")},
+  {n:"Trắng mai", t:0, css:"#FFFDF6",
+   d: '<rect x="8" y="8" width="284" height="424" rx="14" fill="none" stroke="#E0B84A" stroke-width="2.5"/>' + maiCanh(1) +
+      canh("M-5 395Q50 385 80 430",5) + [[80,428,14],[45,392,12],[18,400,10]].map(([x,y,r])=>hoa(x,y,r,"#FFD21F","#E07A00")).join("")},
+].map(b => (b.uri = svgURI(b.d), b));
+// Mau chu + nen o loi chuc tu tuong phan voi nen
+const SKIN = t => t ? {c:"#FFE9A8", p:"rgba(70,0,10,.34)", s:"0 1px 2px #0007"} : {c:"#8B1220", p:"rgba(255,255,255,.66)", s:"none"};
+
+// ===== 16 bieu tuong Tet (KHONG doi thu tu: ma trong link) =====
+const I = (b) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+const hoaI = (canhC, nhuy) => { let s = ""; for (let i = 0; i < 5; i++) s += `<ellipse cx="32" cy="17" rx="11" ry="15" fill="${canhC}" transform="rotate(${i*72} 32 32)"/>`;
+  return s + `<circle cx="32" cy="32" r="7" fill="${nhuy}"/>` + [0,1,2,3,4,5].map(i=>`<circle cx="${32+Math.cos(i)*10}" cy="${32+Math.sin(i)*10}" r="1.6" fill="${nhuy}"/>`).join(""); };
+const ICONS = [
+  ["Bao lì xì", I('<rect x="13" y="5" width="38" height="54" rx="5" fill="#D7192D"/><path d="M13 10 L32 28 L51 10 V10a5 5 0 0 0-5-5H18a5 5 0 0 0-5 5z" fill="#A80E1D"/><circle cx="32" cy="28" r="7.5" fill="#F6C945" stroke="#C98A00" stroke-width="1.5"/><path d="M22 44h20M24 50h16" stroke="#F6C945" stroke-width="3" stroke-linecap="round"/>')],
+  ["Hoa mai", I(hoaI("#FFD21F","#E07A00"))],
+  ["Hoa đào", I(hoaI("#FF9EB8","#C2185B"))],
+  ["Đèn lồng", I('<path d="M32 1v9" stroke="#7A4A00" stroke-width="2"/><rect x="21" y="9" width="22" height="6" rx="2" fill="#F6C945"/><ellipse cx="32" cy="32" rx="21" ry="18" fill="#D7192D"/><path d="M32 14v36M23 16q-8 16 0 32M41 16q8 16 0 32" stroke="#A80E1D" stroke-width="2" fill="none"/><rect x="21" y="48" width="22" height="6" rx="2" fill="#F6C945"/><path d="M32 54v9M28 55v7M36 55v7" stroke="#F6C945" stroke-width="2"/>')],
+  ["Dây pháo", I('<path d="M32 1V62" stroke="#7A4A00" stroke-width="2"/>' + [0,1,2,3,4,5].map(i=>`<rect x="${i%2?33:17}" y="${5+i*9.4}" width="14" height="7" rx="2" fill="#D7192D" stroke="#F6C945" stroke-width="1.3" transform="rotate(${i%2?-22:22} ${i%2?40:24} ${8.5+i*9.4})"/>`).join(""))],
+  ["Bánh chưng", I('<rect x="7" y="7" width="50" height="50" rx="5" fill="#2E7D32"/><rect x="11" y="11" width="42" height="42" rx="3" fill="#4CAF50"/><path d="M24 7v50M40 7v50M7 24h50M7 40h50" stroke="#EADBA8" stroke-width="2.8"/>')],
+  ["Đồng xu vàng", I('<circle cx="32" cy="32" r="27" fill="#F6C945" stroke="#C98A00" stroke-width="3"/><circle cx="32" cy="32" r="19" fill="none" stroke="#C98A00" stroke-width="1.6"/><rect x="26" y="26" width="12" height="12" rx="1" fill="#B07800"/><path d="M32 15v6M32 43v6M15 32h6M43 32h6" stroke="#C98A00" stroke-width="2.4" stroke-linecap="round"/>')],
+  ["Thỏi vàng", I('<path d="M4 30Q8 52 32 53Q56 52 60 30Q47 38 32 38Q17 38 4 30Z" fill="#E0A500"/><ellipse cx="32" cy="30" rx="15" ry="11" fill="#FFD43B"/><path d="M4 30Q10 22 18 28M60 30Q54 22 46 28" stroke="#FFC107" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 25q8-5 16 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>')],
+  ["Cây quất", I('<path d="M30 34h4v14h-4z" fill="#6D4C2F"/><circle cx="32" cy="24" r="20" fill="#2E7D32"/><circle cx="24" cy="18" r="9" fill="#43A047"/>' + [[22,22],[36,14],[42,28],[28,32],[18,30],[33,24],[44,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#FF9800" stroke="#E65100" stroke-width=".8"/>`).join("") + '<path d="M19 46h26l-4 16H23z" fill="#D7192D"/><rect x="17" y="44" width="30" height="5" rx="2" fill="#F6C945"/>')],
+  ["Khay mứt", I('<path d="M32 6l18.4 7.6L58 32l-7.6 18.4L32 58l-18.4-7.6L6 32l7.6-18.4z" fill="#D7192D"/><path d="M32 12l14 6 6 14-6 14-14 6-14-6-6-14 6-14z" fill="#F6C945"/><path d="M32 12v40M12 32h40" stroke="#D7192D" stroke-width="2"/><circle cx="23" cy="23" r="4.5" fill="#4CAF50"/><circle cx="41" cy="23" r="4.5" fill="#FF7043"/><circle cx="23" cy="41" r="4.5" fill="#FFFFFF"/><circle cx="41" cy="41" r="4.5" fill="#8D4B1F"/><circle cx="32" cy="32" r="4" fill="#E91E63"/>')],
+  ["Dưa hấu", I('<path d="M3 22A29 29 0 0 0 61 22Z" fill="#2E7D32"/><path d="M7 22A25 25 0 0 0 57 22Z" fill="#F1F0C0"/><path d="M10 22A22 22 0 0 0 54 22Z" fill="#E8333A"/>' + [[20,30],[32,36],[44,30],[26,40],[38,42],[32,27]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.6" fill="#222"/>`).join(""))],
+  ["Pháo hoa", I(Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,c=["#FFD43B","#FF5277","#4FC3F7"][i%3];return `<line x1="${32+Math.cos(a)*7}" y1="${32+Math.sin(a)*7}" x2="${32+Math.cos(a)*24}" y2="${32+Math.sin(a)*24}" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/><circle cx="${32+Math.cos(a)*28.5}" cy="${32+Math.sin(a)*28.5}" r="2.6" fill="${c}"/>`}).join("") + '<circle cx="32" cy="32" r="4" fill="#FFD43B"/>')],
+  ["2026", I('<rect x="2" y="15" width="60" height="34" rx="11" fill="#D7192D" stroke="#F6C945" stroke-width="2.5"/><text x="32" y="40.5" font-size="21" font-weight="700" text-anchor="middle" fill="#FFD43B" font-family="Quicksand,Arial,sans-serif">2026</text>')],
+  ["Câu đối", I('<path d="M4 4h56" stroke="#7A4A00" stroke-width="2.5"/>' + [10,40].map(x=>`<rect x="${x}" y="6" width="14" height="54" rx="2" fill="#D7192D" stroke="#F6C945" stroke-width="1.4"/>` + [14,26,38,50].map(y=>`<path d="M${x+3.5} ${y}h7M${x+7} ${y-3.5}v7" stroke="#F6C945" stroke-width="2" stroke-linecap="round"/>`).join("")).join(""))],
+  ["Phong bao vàng", I('<rect x="7" y="14" width="50" height="38" rx="5" fill="#F6C945" stroke="#C98A00" stroke-width="2"/><path d="M7 19L32 37L57 19" fill="none" stroke="#C98A00" stroke-width="2.2"/><circle cx="32" cy="36" r="7" fill="#D7192D"/><path d="M29 36h6M32 33v6" stroke="#F6C945" stroke-width="2"/>')],
+  ["Chữ Phúc", I('<rect x="13" y="13" width="38" height="38" rx="3" fill="#D7192D" stroke="#F6C945" stroke-width="2" transform="rotate(45 32 32)"/><text x="32" y="42" font-size="27" font-weight="700" text-anchor="middle" fill="#FFD43B">福</text>')],
+];
+
+// ===== 16 gia tri o vong quay (KHONG doi thu tu: ma trong link) =====
+const VAL = ["1k","2k","5k","10k","20k","50k","100k","200k","500k","1tr","2tr","5tr","10tr","Thêm lượt","Chúc may mắn lần sau","Một cái ôm"];
+const TIEN = [1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5,5e5,1e6,2e6,5e6,1e7];
+const NHAN = i => i < 13 ? VAL[i] : ["Thêm lượt","May mắn lần sau","Cái ôm 🤗"][i-13];
+const vnd = n => n.toLocaleString("vi-VN") + "đ";
+
+// ===== Ma hoa link: nhi phan gon + base64url =====
+// byte0: de(3) nen(3) font(2) · byte1: so bieu tuong(3) vong quay(1) so o-1(3) chu UTF-8(1)
+// moi bieu tuong 2 byte: ma(4) x(6) y(6) · moi o vong quay 4 bit · con lai: loi chuc [0x00 ten nguoi tang]
+// Chu: bang 1 byte/ky tu cho tieng Viet (ASCII giu nguyen, 134 chu co dau), ky tu khac (emoji) -> UTF-8
+const VN = (() => { const l = "àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ"; return l + l.toUpperCase() })();
+const vnByte = i => i < 128 ? 0x80 + i : 1 + (i - 128);
+function txtEnc(s, utf){
+  if (utf) return [...new TextEncoder().encode(s)];
+  return [...s].map(c => { const k = c.charCodeAt(0); return (k >= 32 && k < 127) || k === 10 ? k : vnByte(VN.indexOf(c)) });
+}
+function txtDec(b, utf){
+  if (utf) return new TextDecoder().decode(new Uint8Array(b));
+  return b.map(k => k >= 0x80 ? VN[k - 0x80] : k >= 1 && k <= 6 ? VN[127 + k] : String.fromCharCode(k)).join("");
+}
+const okVN = s => [...s].every(c => { const k = c.charCodeAt(0); return (k >= 32 && k < 127) || k === 10 || VN.includes(c) });
+const b64 = a => btoa(String.fromCharCode(...a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+const norm = s => (s || "").normalize("NFC").replace(/\r/g,"").replace(/[ \t]+\n/g,"\n").trim();
+
+function pack(S){
+  const msg = norm(S.msg), from = norm(S.from), m = msg === MSGS[S.g] ? "" : msg;
+  const utf = !okVN(m + from) ? 1 : 0;
+  const sl = S.spin ? S.sl : [];
+  const a = [S.g << 5 | S.b << 2 | S.f, S.ic.length << 5 | (S.spin ? 1 : 0) << 4 | (S.spin ? sl.length - 1 : 0) << 1 | utf];
+  S.ic.forEach(([c, x, y]) => { const v = c << 12 | x << 6 | y; a.push(v >> 8, v & 255) });
+  for (let i = 0; i < sl.length; i += 2) a.push(sl[i] << 4 | (sl[i+1] ?? 0));
+  a.push(...txtEnc(m, utf));
+  if (from) a.push(0, ...txtEnc(from, utf));
+  return b64(a);
+}
+function unpack(str){
+  const a = [...unb64(str)];
+  if (a.length < 2) throw 0;
+  const S = {g: a[0] >> 5, b: a[0] >> 2 & 7, f: Math.min(2, a[0] & 3), ic: [], spin: !!(a[1] >> 4 & 1), sl: []};
+  const n = a[1] >> 5, ns = (a[1] >> 1 & 7) + 1, utf = a[1] & 1;
+  if (n > 4) throw 0;
+  let p = 2;
+  for (let i = 0; i < n; i++, p += 2){ const v = a[p] << 8 | a[p+1]; S.ic.push([v >> 12, v >> 6 & 63, v & 63]) }
+  if (S.spin){ for (let i = 0; i < ns; i++) S.sl.push(i % 2 ? a[p + (i >> 1)] & 15 : a[p + (i >> 1)] >> 4); p += Math.ceil(ns / 2) }
+  if (p > a.length) throw 0;
+  const t = a.slice(p), z = t.indexOf(0);
+  S.msg = txtDec(z < 0 ? t : t.slice(0, z), utf) || MSGS[S.g];
+  S.from = z < 0 ? "" : txtDec(t.slice(z + 1), utf);
+  return S;
+}
+
+// ===== Ve tam thiep =====
+function paint(el, S, edit){
+  const b = BGS[S.b], k = SKIN(b.t);
+  el.style.background = b.css;
+  el.innerHTML = `<div class="deco" style='background-image:${b.uri}'></div><img class="goat" alt="${GOATS[S.g]}" src="${goatSrc(S.g)}">
+    <div class="msg" style="background:${k.p};color:${k.c};text-shadow:${k.s}"><div class="mt"></div><div class="from"></div></div>`;
+  const mt = el.querySelector(".mt"), fr = el.querySelector(".from");
+  mt.style.fontFamily = fr.style.fontFamily = FONTS[S.f][0] + ",Quicksand,sans-serif";
+  mt.textContent = norm(S.msg) || MSGS[S.g];
+  fr.textContent = norm(S.from) ? "Từ: " + norm(S.from) : "";
+  fr.classList.toggle("hide", !norm(S.from));
+  S.ic.forEach(([c, x, y], i) => {
+    const d = document.createElement("div");
+    d.className = "ic"; d.dataset.i = i; d.style.left = (x / 63 * 100) + "%"; d.style.top = (y / 63 * 100) + "%";
+    d.innerHTML = ICONS[c][1] + (edit ? '<button class="x" aria-label="Xóa">×</button>' : "");
+    el.appendChild(d);
+  });
+  fit(el, S);
+}
+function fit(el, S){                                   // co chu cho vua o loi chuc
+  const mt = el.querySelector(".mt"), w = el.clientWidth || 300;
+  let fs = w * .078 * FONTS[S.f][1];
+  mt.style.fontSize = fs + "px";
+  while (fs > w * .036 && (mt.scrollHeight > mt.clientHeight + 1 || mt.scrollWidth > mt.clientWidth + 1)){ fs *= .93; mt.style.fontSize = fs + "px" }
+}
+
+// ===== Vong quay =====
+function wheelSVG(sl){
+  const n = sl.length, R = 100, c = ["#D7192D","#F6C945"];
+  let s = "";
+  sl.forEach((v, i) => {
+    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2, am = (a0 + a1) / 2;
+    const col = n % 2 && i === n - 1 ? "#E08A2E" : c[i % 2], tc = col === "#F6C945" ? "#8B1220" : "#FFF3C4";
+    s += `<path d="M0 0L${R*Math.cos(a0)} ${R*Math.sin(a0)}A${R} ${R} 0 0 1 ${R*Math.cos(a1)} ${R*Math.sin(a1)}Z" fill="${col}" stroke="#FFF3C4" stroke-width="1.2"/>`;
+    const deg = am * 180 / Math.PI, t = NHAN(v), fs = t.length > 9 ? 7.2 : t.length > 5 ? 9 : 12;
+    s += `<text transform="rotate(${deg}) translate(60 0)" font-size="${fs}" font-weight="700" fill="${tc}" text-anchor="middle" dominant-baseline="middle" font-family="Quicksand,sans-serif">${t}</text>`;
+  });
+  // xoay ca the div (HTML) quanh tam 50% 50%; tam "LOC" la lop rieng dung yen
+  return `<div class="rot"><svg viewBox="-110 -110 220 220"><circle r="108" fill="#8E0B1F" stroke="#F6C945" stroke-width="4"/>` +
+    Array.from({length:16},(_,i)=>`<circle cx="${104*Math.cos(i*Math.PI/8)}" cy="${104*Math.sin(i*Math.PI/8)}" r="2.4" fill="#FFF3C4"/>`).join("") +
+    `${s}</svg></div><div class="hub">LỘC</div>`;
+}
+let quay = 0, dangQuay = false;
+function openWheel(sl){
+  const ov = document.createElement("div");
+  ov.className = "ov";
+  ov.innerHTML = `<h3>🧧 Vòng quay lì xì</h3><div class="wheel">${wheelSVG(sl)}<svg class="ptr" viewBox="0 0 34 40"><path d="M17 40L2 8a15 15 0 1 1 30 0z" fill="#F6C945" stroke="#8E0B1F" stroke-width="3"/><circle cx="17" cy="14" r="5" fill="#8E0B1F"/></svg></div>
+    <div class="row"><button class="btn" id="wBack" style="background:#fff">Quay lại thiệp</button><button class="btn vang" id="wGo">Quay!</button></div>`;
+  document.body.appendChild(ov);
+  const g = ov.querySelector(".rot"); quay = 0;
+  const close = () => { if (!dangQuay) ov.remove() };
+  ov.querySelector("#wBack").onclick = close;
+  const go = () => {
+    if (dangQuay) return; dangQuay = true;
+    const n = sl.length, k = Math.floor(Math.random() * n), seg = 360 / n, jit = (Math.random() - .5) * seg * .7;
+    quay += 360 * 5 + ((360 - (k + .5) * seg - jit - quay % 360) % 360 + 360) % 360;
+    g.style.transition = "transform 4.2s cubic-bezier(.15,.75,.18,1)"; g.style.transform = `rotate(${quay}deg)`;
+    setTimeout(() => { dangQuay = false; result(sl[k], go) }, 4300);
+  };
+  ov.querySelector("#wGo").onclick = go;
+  setTimeout(go, 350);
+}
+function result(v, again){
+  const p = document.createElement("div"); p.className = "pop";
+  let big, txt;
+  if (v < 13){ big = vnd(TIEN[v]); txt = "Chúc mừng! Bạn nhận được " + vnd(TIEN[v]) + " — chụp màn hình gửi người tặng để nhận lì xì nhé"; confetti() }
+  else if (v === 13){ big = "Thêm lượt!"; txt = "Bạn được quay thêm một lượt nữa, thử vận may tiếp nào!" }
+  else if (v === 14){ big = "Chúc may mắn lần sau"; txt = "Lần này chưa trúng rồi, quay lại thử tiếp nhé!" }
+  else { big = "Một cái ôm 🤗"; txt = "Chúc mừng! Bạn nhận được một cái ôm thật chặt — chụp màn hình gửi người tặng để nhận nhé"; confetti() }
+  p.innerHTML = `<div class="in"><div style="font-size:40px">${v < 13 ? "🧧" : v === 15 ? "🤗" : v === 13 ? "🎁" : "🍀"}</div><div class="big">${big}</div><p>${txt}</p>
+    <div class="row"><button class="btn" data-a="0">Đóng</button><button class="btn main" data-a="1">Quay tiếp</button></div></div>`;
+  document.body.appendChild(p);
+  p.onclick = e => { const b = e.target.closest("button"); if (!b) return; p.remove(); if (b.dataset.a === "1") again() };
+}
+function confetti(){
+  const c = document.createElement("canvas"); c.id = "conf"; document.body.appendChild(c);
+  const W = c.width = innerWidth, H = c.height = innerHeight, x = c.getContext("2d"), col = ["#F6C945","#D7192D","#FFE9A8","#FF7043","#4CAF50","#FF5277"];
+  const P = Array.from({length:110}, () => ({x: W/2 + (Math.random()-.5)*80, y: H*.42, vx: (Math.random()-.5)*14, vy: -Math.random()*14-4, r: Math.random()*6+4, c: col[Math.random()*6|0], a: Math.random()*6, va: (Math.random()-.5)*.4}));
+  let t = 0;
+  (function f(){
+    x.clearRect(0,0,W,H);
+    P.forEach(p => { p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); x.restore() });
+    if (++t < 130) requestAnimationFrame(f); else c.remove();
+  })();
+}
+function petals(){                                     // hoa mai roi nhe khi mo thiep, tu xoa
+  const svg = 'data:image/svg+xml,' + encodeURIComponent(ICONS[1][1].replace("<svg ", '<svg width="22" height="22" '));
+  for (let i = 0; i < 14; i++){
+    const im = new Image(); im.src = svg; im.className = "petal"; im.alt = "";
+    im.style.left = (Math.random() * 100) + "vw"; im.style.setProperty("--dx", ((Math.random() - .5) * 120) + "px");
+    im.style.setProperty("--r", (Math.random() * 720 - 360) + "deg"); im.style.animationDuration = (4.5 + Math.random() * 3) + "s";
+    im.style.animationDelay = (Math.random() * 2.2) + "s"; im.style.width = im.style.height = (14 + Math.random() * 12) + "px";
+    document.body.appendChild(im); setTimeout(() => im.remove(), 10500);
+  }
+}
+function toast(t){ const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2400) }
+async function copyLink(l){
+  try { await navigator.clipboard.writeText(l); toast("Đã chép link! Dán vào NFC Tools nhé") }
+  catch(e){ prompt("Giữ để chép link này:", l) }
+}
+
+// ===== Trang nguoi nhan =====
+function showView(h){
+  let S; try { S = unpack(h) } catch(e){ return showMake() }
+  document.title = GOATS[S.g] + " – Thiệp Tết" + (norm(S.from) ? " từ " + norm(S.from) : "");
+  const v = $("view"); v.style.background = BGS[S.b].css; v.classList.remove("hide"); $("make").classList.add("hide");
+  paint($("vCard"), S, false);
+  addEventListener("resize", () => fit($("vCard"), S));
+  if (document.fonts) document.fonts.ready.then(() => fit($("vCard"), S));
+  if (S.spin && S.sl.length){ $("vSpin").classList.remove("hide"); $("vSpin").onclick = () => openWheel(S.sl) }
+  petals();
+  if (Q.has("xt")){
+    $("ownerBar").classList.remove("hide");
+    $("bCopy2").onclick = () => { const l = SHORT + "#" + h; l.length > LIM2 ? toast("Link quá dài, quay lại rút gọn nhé") : copyLink(l) };
+    $("bEdit").onclick = () => { location.href = BASE + "?sua=1#" + h };
+  }
+}
+
+// ===== Trinh tao =====
+let S, sel = -1;
+function showMake(){
+  S = {g: 0, b: 0, f: 0, ic: [], spin: false, sl: [3,4,5,6,15,13], msg: MSGS[0], from: ""};
+  if (h){ try { const T = unpack(h); Object.assign(S, T); if (!T.spin) S.sl = [3,4,5,6,15,13] } catch(e){} }
+  $("make").classList.remove("hide"); $("view").classList.add("hide");
+  $("eGoats").innerHTML = GOATS.map((n, i) => `<button type="button" data-i="${i}"><img alt="" src="${goatSrc(i)}">${n.replace("Dê ","")}</button>`).join("");
+  $("eBgs").innerHTML = BGS.map((b, i) => `<button type="button" data-i="${i}" style="background:${b.css}"><i style='background-image:${b.uri}'></i><span>${b.n}</span></button>`).join("");
+  $("eIcons").innerHTML = ICONS.map((c, i) => `<button type="button" data-i="${i}" aria-label="${c[0]}" title="${c[0]}">${c[1]}</button>`).join("");
+  $("eFonts").innerHTML = FONTS.map((f, i) => `<button type="button" data-i="${i}" style="font-family:${f[0]}">${["Quicksand","Dancing","Lobster"][i]}</button>`).join("");
+  $("eMsg").value = norm(S.msg); $("eFrom").value = S.from; $("eSpin").checked = S.spin;
+  $("eGoats").onclick = e => { const b = e.target.closest("button"); if (!b) return; const g = +b.dataset.i;
+    if (!norm($("eMsg").value) || norm($("eMsg").value) === MSGS[S.g]) $("eMsg").value = MSGS[g];
+    S.b = S.b === DEFBG[S.g] ? DEFBG[g] : S.b; S.g = g; sync() };
+  $("eBgs").onclick = e => { const b = e.target.closest("button"); if (b){ S.b = +b.dataset.i; sync() } };
+  $("eFonts").onclick = e => { const b = e.target.closest("button"); if (b){ S.f = +b.dataset.i; sync() } };
+  $("eIcons").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (S.ic.length >= 4){ toast("Tối đa 4 biểu tượng, xóa bớt rồi thêm nhé"); return }
+    const spots = [[12,9],[51,9],[9,33],[54,33]], free = spots.find(([x,y]) => !S.ic.some(q => Math.abs(q[1]-x) < 6 && Math.abs(q[2]-y) < 6)) || [32,20];
+    S.ic.push([+b.dataset.i, ...free]); sel = S.ic.length - 1; sync() };
+  $("eMsg").oninput = $("eFrom").oninput = () => { S.msg = $("eMsg").value; S.from = $("eFrom").value; draw(); upd() };
+  $("eSpin").onchange = () => { S.spin = $("eSpin").checked; sync() };
+  $("eAdd").onclick = () => { if (S.sl.length < 8){ S.sl.push(5); sync() } else toast("Vòng quay tối đa 8 ô") };
+  $("eTry").onclick = () => openWheel(S.sl);
+  $("eSlots").onchange = e => { const s = e.target.closest("select"); if (s){ S.sl[+s.dataset.i] = +s.value; sync() } };
+  $("eSlots").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (S.sl.length <= 2){ toast("Vòng quay cần ít nhất 2 ô"); return } S.sl.splice(+b.dataset.i, 1); sync() };
+  dragSetup($("eCard"));
+  $("bPrev").onclick = () => { if (ok()) location.href = BASE + "?xt=1#" + pack(S) };
+  $("bCopy").onclick = () => { if (!ok()) return; const l = link(); $("out").textContent = l; $("out").classList.remove("hide"); copyLink(l) };
+  addEventListener("resize", () => fit($("eCard"), S));
+  if (document.fonts) document.fonts.ready.then(() => fit($("eCard"), S));
+  sync();
+}
+const link = () => SHORT + "#" + pack(S);
+function ok(){ if (link().length > LIM2){ toast("Link quá dài, rút gọn lời chúc nhé"); return false } return true }
+function draw(){ paint($("eCard"), S, true); if (sel >= 0 && sel < S.ic.length) $("eCard").querySelector(`.ic[data-i="${sel}"]`)?.classList.add("sel") }
+function sync(){
+  S.msg = $("eMsg").value; S.from = $("eFrom").value;
+  const on = (id, v) => [...$(id).children].forEach((b, i) => b.classList.toggle("on", i === v));
+  on("eGoats", S.g); on("eBgs", S.b); on("eFonts", S.f);
+  $("eIcN").textContent = S.ic.length + "/4"; $("eIcons").classList.toggle("full", S.ic.length >= 4);
+  $("eSpinBox").classList.toggle("hide", !S.spin);
+  $("eSlots").innerHTML = S.sl.map((v, i) => `<div class="slot"><b>${i+1}</b><select data-i="${i}">${VAL.map((t, j) => `<option value="${j}"${j === v ? " selected" : ""}>${t}</option>`).join("")}</select><button type="button" data-i="${i}" aria-label="Xóa ô">×</button></div>`).join("");
+  const cnt = {}; S.sl.forEach(v => cnt[v] = (cnt[v] || 0) + 1);
+  $("eOdds").innerHTML = Object.keys(cnt).sort((a, b) => a - b).map(v => `<span>${VAL[v]}: ${(cnt[v] / S.sl.length * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1})}%</span>`).join("");
+  draw(); upd();
+}
+function upd(){
+  const n = link().length, w = n > LIM1, e = n > LIM2;
+  $("meter").querySelector("i").style.width = Math.min(100, n / (w ? LIM2 : LIM1) * 100) + "%";
+  $("meter").classList.toggle("warn", w && !e); $("meter").classList.toggle("full", e);
+  $("count").className = "count" + (e ? " err" : w ? " warn" : "");
+  $("count").textContent = e ? `${n}/${LIM2} ký tự · Quá dài cho cả NTAG215, rút gọn lời chúc (bớt ${n - LIM2} ký tự) mới chép được`
+    : w ? `${n}/${LIM1} ký tự · Vượt tag thường (NTAG213), cần tag NTAG215 (~${LIM2} ký tự)` : `Đã dùng ${n}/${LIM1} ký tự của tag`;
+  $("bCopy").disabled = $("bPrev").disabled = e;
+}
+// Keo tha bieu tuong; cham giu 0,6 s (khong di chuyen) de xoa
+function dragSetup(card){
+  let d = null;
+  card.addEventListener("pointerdown", e => {
+    const x = e.target.closest(".x");
+    if (x){ e.preventDefault(); del(+x.parentNode.dataset.i); return }
+    const ic = e.target.closest(".ic");
+    if (!ic){ if (sel >= 0){ sel = -1; draw() } return }
+    e.preventDefault();
+    const i = +ic.dataset.i; sel = i;
+    card.querySelectorAll(".ic").forEach(q => q.classList.toggle("sel", q === ic));
+    d = {i, ic, x0: e.clientX, y0: e.clientY, moved: false, t: setTimeout(() => { if (d && !d.moved){ d = null; del(i) } }, 650)};
+    ic.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener("pointermove", e => {
+    if (!d) return;
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 6){ d.moved = true; clearTimeout(d.t) }
+    if (!d.moved) return;
+    const r = card.getBoundingClientRect();
+    const gx = Math.max(0, Math.min(63, Math.round((e.clientX - r.left) / r.width * 63)));
+    const gy = Math.max(0, Math.min(63, Math.round((e.clientY - r.top) / r.height * 63)));
+    S.ic[d.i][1] = gx; S.ic[d.i][2] = gy;
+    d.ic.style.left = (gx / 63 * 100) + "%"; d.ic.style.top = (gy / 63 * 100) + "%";
+  });
+  const end = () => { if (!d) return; clearTimeout(d.t); const m = d.moved; d = null; if (m) upd() };
+  card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
+  card.addEventListener("contextmenu", e => e.preventDefault());
+}
+function del(i){ S.ic.splice(i, 1); sel = -1; toast("Đã xóa biểu tượng"); sync() }
+
+const Q = new URLSearchParams(location.search);
+const h = location.hash.slice(1);
+(h && !Q.has("sua")) ? showView(h) : showMake();
+addEventListener("hashchange", () => location.reload());
+</script>
+</body>
+</html>
