@@ -110,11 +110,14 @@
       <label for="fOwner">Tên chủ</label>
       <input id="fOwner" maxlength="16" placeholder="VD: Hiếu">
       <label>Ảnh đại diện</label>
-      <div class="hint" style="margin:-2px 0 8px">Ô đầu tiên tự đổi theo mục "Bé là". Muốn ảnh khác thì dán link ở mục bên dưới.</div>
+      <div class="hint" style="margin:-2px 0 8px">Ô đầu tiên tự đổi theo mục "Bé là". Muốn dùng ảnh thật của bé thì mở mục bên dưới.</div>
       <div class="grid" id="fPics"></div>
-      <details id="fRealBox"><summary>Dùng ảnh thật của bé (dán link ảnh)</summary>
+      <details id="fRealBox"><summary>Dùng ảnh thật của bé</summary>
+        <input type="file" id="fFile" accept="image/*" class="hide">
+        <button type="button" class="btn" id="bPick" style="width:100%;margin-top:10px">📷 Chọn ảnh của bé</button>
+        <div class="hint" id="upMsg">Ảnh sẽ được cắt vuông, nén nhỏ và tải lên, link tự điền vào ô dưới.</div>
         <input id="fPhoto" inputmode="url" placeholder="https://… link ảnh của bé" style="margin-top:8px">
-        <div class="hint">Dán link ảnh bắt đầu bằng https. Ảnh lỗi thì trang tự dùng ảnh đã chọn ở trên.</div>
+        <div class="hint">Hoặc dán link ảnh (https). Ảnh lỗi thì trang tự dùng ảnh đã chọn ở trên.</div>
       </details>
       <label for="fNote">Lời nhắn cho người tìm thấy bé</label>
       <textarea id="fNote" maxlength="60" placeholder="VD: Bé hiền, sợ tiếng xe. Có thưởng!"></textarea>
@@ -151,6 +154,8 @@ const SHORT = "https://ingiday-3dprinting.github.io/p/";      // link ngan ghi v
 const LIMIT = 136;                                            // NTAG213
 const PICS = ["","cho-beagle","cho-shiba","cho-husky","cho-corgi","cho-pug","cho-dom","cho-poodle",
   "meo-cam","meo-den","meo-trang","meo-xiem","meo-tam-the","meo-muop","xuong-cho","xuong-ca"]; // KHONG doi thu tu
+const IBB = "https://i.ibb.co/", IBB_KEY = "cdcbf91172de24ea316175a0309343e7";
+const unPhoto = p => p && p[0] === "~" ? IBB + p.slice(1) : (p||"").replace(/%7C/g,"|");   // "~" = link i.ibb.co rut gon
 const picURL = i => "anh/" + PICS[i] + ".webp";
 // Ma anh (truong 6): bo trong = theo muc "Be la"; 0 chan cho; 16 chan meo; 14 xuong cho; 15 xuong ca (1-13 giu cho link cu)
 const ICONS = ["", "0", "16", "14", "15"];               // o chon: theo giong + 4 bieu tuong
@@ -172,7 +177,7 @@ function pack(){
   const photo = $("fPhoto").value.trim();
   // truong 6 anh (bo trong = 0), 7 cau (bo trong = 1; 1 chu so = ma, con lai = tu viet), 8 link anh that
   const f = [clean($("fName").value), $("fKind").value, phone, clean($("fOwner").value), clean($("fNote").value),
-             pic, "", /^https:\/\//.test(photo) ? photo.replace(/\|/g,"%7C") : ""];
+             pic, "", !/^https:\/\//.test(photo) ? "" : photo.startsWith(IBB) ? "~" + photo.slice(IBB.length) : photo.replace(/\|/g,"%7C")];
   while (f.length > 5 && f[f.length-1] === "") f.pop();
   return enc(f.join("|"));
 }
@@ -187,7 +192,7 @@ function pawSVG(cat){
 function showView(h){
   let f;
   try{f=dec(h).split("|")}catch(e){return showMake()}
-  const [name,k,phone,owner,note,pi,ln,photo]=f, kind=KINDS[+k]||"Thú cưng";
+  const [name,k,phone,owner,note,pi,ln,ph0]=f, photo=unPhoto(ph0), kind=KINDS[+k]||"Thú cưng";
   document.title = (name||"Bé") + " – hồ sơ thú cưng";
   $("vName").textContent = name || "Bé nhà mình";
   $("vKind").textContent = kind;
@@ -227,6 +232,25 @@ function ok(){
   if(link().length > LIMIT){toast("Link dài quá, rút gọn lời nhắn hoặc link ảnh nhé");return false}
   return true;
 }
+// Cat vuong giua anh, thu ve 400x400 JPEG roi tai len ImgBB (ten "a" cho link ngan)
+async function upload(file){
+  const msg = t => $("upMsg").textContent = t;
+  $("bPick").disabled = true; msg("Đang xử lý ảnh…");
+  try {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(bmp.width, bmp.height), N = Math.min(400, s), c = document.createElement("canvas");
+    c.width = c.height = N;
+    c.getContext("2d").drawImage(bmp, (bmp.width-s)/2, (bmp.height-s)/2, s, s, 0, 0, N, N);
+    const b64 = c.toDataURL("image/jpeg", .82).split(",")[1];
+    msg("Đang tải ảnh lên…");
+    const fd = new FormData(); fd.append("image", b64); fd.append("name", "a");
+    const r = await fetch("https://api.imgbb.com/1/upload?key=" + IBB_KEY, {method:"POST", body:fd}).then(r=>r.json());
+    if (!r.success) throw new Error(r.error && r.error.message || "upload");
+    $("fPhoto").value = r.data.url; upd();
+    msg("Đã tải ảnh lên ✓"); toast("Đã thêm ảnh của bé");
+  } catch(e) { msg("Tải ảnh không được, thử lại hoặc dán link ảnh vào ô dưới nhé") }
+  $("bPick").disabled = false;
+}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
 function showMake(){
   $("fKind").innerHTML = KINDS.map((k,i)=>`<option value="${i}">${k}</option>`).join("");
@@ -240,9 +264,11 @@ function showMake(){
     const [n,k,ph,o,no,pi,ln,photo] = dec(h).split("|");
     $("fName").value=n||""; $("fKind").value=k||0; $("fPhone").value=ph||""; $("fOwner").value=o||""; $("fNote").value=no||"";
     pic = ICONS.includes(pi||"") ? (pi||"") : "";
-    if (photo) { $("fPhoto").value = photo.replace(/%7C/g,"|"); $("fRealBox").open = true }
+    if (photo) { $("fPhoto").value = unPhoto(photo); $("fRealBox").open = true }
   } catch(e){} }
   setPic(pic);
+  $("bPick").onclick = () => $("fFile").click();
+  $("fFile").onchange = () => { const f = $("fFile").files[0]; if (f) upload(f); $("fFile").value = "" };
   ["fName","fKind","fPhone","fOwner","fNote","fPhoto"].forEach(id=>$(id).addEventListener("input",upd)); upd();
   $("bPrev").onclick = ()=>{ if(ok()) location.href = BASE + "?xt=1#" + pack() };
   $("bCopy").onclick = async ()=>{
