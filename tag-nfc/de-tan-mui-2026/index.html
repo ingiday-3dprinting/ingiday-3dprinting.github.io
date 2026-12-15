@@ -33,7 +33,12 @@
         box-shadow:0 8px 22px #5A101033;background-size:cover;user-select:none;-webkit-user-select:none;touch-action:manipulation}
   .card .deco{position:absolute;inset:0;background-size:100% 100%;pointer-events:none}
   .card .goat{position:absolute;left:50%;top:1.5%;width:70%;transform:translateX(-50%);filter:drop-shadow(0 2cqw 2cqw #0004);pointer-events:none}
-  .card .msg{position:absolute;left:7%;right:7%;top:55%;bottom:4.5%;border-radius:5cqw;padding:3cqw 4.5cqw 2.6cqw;display:flex;flex-direction:column;text-align:center}
+  .card .msg,.card .mbg{position:absolute;left:7%;right:7%;top:55%;bottom:4.5%;border-radius:5cqw}
+  .card .mbg{z-index:1;pointer-events:none}
+  .card .msg{z-index:4;padding:3cqw 4.5cqw 2.6cqw;display:flex;flex-direction:column;text-align:center;pointer-events:none}
+  .card .gname{position:absolute;left:50%;top:48.3%;transform:translateX(-50%);z-index:2;pointer-events:none;white-space:nowrap;
+               background:linear-gradient(#D62839,#A50E22);color:#FFE9A8;border:.7cqw solid #F6C945;border-radius:99px;
+               padding:.6cqw 4cqw .8cqw;font:700 5cqw/1.15 Quicksand,sans-serif;box-shadow:0 1cqw 2cqw #0003}
   .card .mt{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;white-space:pre-wrap;word-break:break-word;line-height:1.22;font-weight:700}
   .card .from{font-size:4.6cqw;font-weight:700;text-align:right;margin-top:1cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card .ic{position:absolute;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;touch-action:none}
@@ -261,7 +266,7 @@ const BGS = [
       canh("M-5 395Q50 385 80 430",5) + [[80,428,14],[45,392,12],[18,400,10]].map(([x,y,r])=>hoa(x,y,r,"#FFD21F","#E07A00")).join("")},
 ].map(b => (b.uri = svgURI(b.d), b));
 // Mau chu + nen o loi chuc tu tuong phan voi nen
-const SKIN = t => t ? {c:"#FFE9A8", p:"rgba(70,0,10,.34)", s:"0 1px 2px #0007"} : {c:"#8B1220", p:"rgba(255,255,255,.66)", s:"none"};
+const SKIN = t => t ? {c:"#FFE9A8", p:"rgba(70,0,10,.34)", s:"0 1px 2px #0007,0 0 3px #46000a"} : {c:"#8B1220", p:"rgba(255,255,255,.66)", s:"0 0 2px #fff,0 0 4px #fff"};
 
 // ===== 16 bieu tuong Tet (KHONG doi thu tu: ma trong link) =====
 const I = (b) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
@@ -364,7 +369,8 @@ function paint(el, S, edit){
   const b = BGS[S.b], k = SKIN(b.t);
   el.style.background = b.css;
   el.innerHTML = `<div class="deco" style='background-image:${b.uri}'></div><img class="goat" alt="${GOATS[S.g]}" src="${goatSrc(S.g)}">
-    <div class="msg" style="background:${k.p};color:${k.c};text-shadow:${k.s}"><div class="mt"></div><div class="from"></div></div>`;
+    <div class="gname">${GOATS[S.g]}</div><div class="mbg" style="background:${k.p}"></div>
+    <div class="msg" style="color:${k.c};text-shadow:${k.s}"><div class="mt"></div><div class="from"></div></div>`;
   const mt = el.querySelector(".mt"), fr = el.querySelector(".from");
   mt.style.fontFamily = fr.style.fontFamily = FONTS[S.f][0] + ",Quicksand,sans-serif";
   mt.textContent = norm(S.msg) || MSGS[S.g];
@@ -490,7 +496,7 @@ function showMake(){
   S = {g: 0, b: 0, f: 0, ic: [], spin: false, sl: [3,4,5,6,15,13], cu: [], msg: MSGS[0], from: ""};
   if (h){ try { const T = unpack(h); Object.assign(S, T); if (!T.spin){ S.sl = [3,4,5,6,15,13]; S.cu = [] } } catch(e){} }
   $("make").classList.remove("hide"); $("view").classList.add("hide");
-  $("eGoats").innerHTML = GOATS.map((n, i) => `<button type="button" data-i="${i}"><img alt="" src="${goatSrc(i)}">${n.replace("Dê ","")}</button>`).join("");
+  $("eGoats").innerHTML = GOATS.map((n, i) => `<button type="button" data-i="${i}"><img alt="" src="${goatSrc(i)}">${n}</button>`).join("");
   $("eBgs").innerHTML = BGS.map((b, i) => `<button type="button" data-i="${i}" style="background:${b.css}"><i style='background-image:${b.uri}'></i><span>${b.n}</span></button>`).join("");
   $("eIcons").innerHTML = ICONS.map((c, i) => `<button type="button" data-i="${i}" aria-label="${c[0]}" title="${c[0]}">${c[1]}</button>`).join("");
   $("eFonts").innerHTML = FONTS.map((f, i) => `<button type="button" data-i="${i}" style="font-family:${f[0]}">${["Quicksand","Dancing","Lobster"][i]}</button>`).join("");
