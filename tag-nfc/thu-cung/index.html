@@ -47,6 +47,17 @@
   .ownerbar .row{margin-top:0}
   .ownerbar .btn{border-color:#fff;font-size:16px;padding:12px 8px}
   .ownerbar .btn.main{background:var(--cam);border-color:var(--cam)}
+  .paw{overflow:hidden}
+  .paw img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .msglbl{font-size:13px;font-weight:600;color:#763C00aa;margin:12px 0 -8px 4px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+  .grid button{aspect-ratio:1;border-radius:50%;border:2.5px solid #763C0033;background:var(--be);padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+  .grid button img{width:100%;height:100%;object-fit:cover}
+  .grid button svg{width:60%;height:60%}
+  .grid button.on{border:3.5px solid var(--cam);box-shadow:0 0 0 2px #E08A2E55}
+  details{margin-top:14px;border:2px dashed #763C0055;border-radius:12px;padding:8px 12px}
+  summary{font-weight:700;color:var(--nau);cursor:pointer}
+  .err{color:#C0392B}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--nau);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.3s}
   .toast.on{opacity:1}
 </style>
@@ -63,7 +74,8 @@
       <div class="paw" id="vIcon"></div>
       <h1 id="vName"></h1>
       <div class="sub" id="vKind"></div>
-      <div class="lost">Mình có thể đang bị lạc!</div>
+      <div class="lost" id="vLost"></div>
+      <div class="msglbl hide" id="vNoteLbl">Lời nhắn cho người tìm thấy bé:</div>
       <div class="note" id="vNote"></div>
       <div class="owner" id="vOwner"></div>
       <div class="row">
@@ -99,12 +111,21 @@
       <input id="fPhone" inputmode="tel" maxlength="12" placeholder="VD: 0359190800">
       <label for="fOwner">Tên chủ</label>
       <input id="fOwner" maxlength="16" placeholder="VD: Hiếu">
+      <label>Ảnh đại diện</label>
+      <div class="grid" id="fPics"></div>
+      <details id="fRealBox"><summary>Dùng ảnh thật của bé (cần tag NTAG215)</summary>
+        <input id="fPhoto" inputmode="url" placeholder="https://… link ảnh của bé" style="margin-top:8px">
+        <div class="hint">Dán link ảnh bắt đầu bằng https. Ảnh lỗi thì trang tự dùng ảnh đã chọn ở trên.</div>
+      </details>
+      <label for="fLine">Dòng chữ cam</label>
+      <select id="fLine"></select>
+      <input id="fLineTxt" class="hide" maxlength="40" placeholder="Tự viết (tối đa 40 ký tự)" style="margin-top:8px">
       <label for="fNote">Lời nhắn cho người tìm thấy bé</label>
       <textarea id="fNote" maxlength="60" placeholder="VD: Bé hiền, sợ tiếng xe. Có thưởng!"></textarea>
 
       <div class="meter" id="meter"><i></i></div>
       <div class="count" id="count"></div>
-      <div class="hint">Thẻ NFC chỉ chứa được khoảng 136 ký tự, nên lời nhắn càng ngắn càng tốt.</div>
+      <div class="hint">Tag NTAG213 chứa được 136 ký tự, NTAG215 khoảng 490. Lời nhắn càng ngắn càng tốt.</div>
 
       <div class="row">
         <button class="btn" id="bPrev">Xem trước</button>
@@ -131,8 +152,13 @@
 const KINDS = ["Chó","Mèo","Chó Beagle","Chó Shiba","Chó Husky","Chó Corgi","Chó Pug","Chó đốm","Chó Poodle","Mèo cam","Mèo mun","Mèo trắng","Mèo xiêm","Mèo tam thể","Mèo mướp","Thú cưng"];
 const BASE = location.origin + location.pathname;            // .../tag-nfc/thu-cung/
 const SHORT = "https://ingiday-3dprinting.github.io/p/";      // link ngan ghi vao the, /p/ tu chuyen huong
-const HOST_LEN = SHORT.length - 8 + 1;                        // NFC luu "https://" bang 1 byte
-const LIMIT = 136;                                            // NTAG213: 144 B - TLV/header NDEF
+const LIMIT = 136, LIMIT2 = 490;                              // NTAG213 / NTAG215
+const PICS = ["","cho-beagle","cho-shiba","cho-husky","cho-corgi","cho-pug","cho-dom","cho-poodle",
+  "meo-cam","meo-den","meo-trang","meo-xiem","meo-tam-the","meo-muop","xuong-cho","xuong-ca"]; // KHONG doi thu tu
+const LINES = ["","Giúp mình về nhà nhé!","Nếu thấy mình đi một mình, gọi giúp chủ nhé!","Mình đang đi lạc, gọi chủ giúp mình nhé!",
+  "Mình rất hiền, đừng sợ nhé!","Mình cần thuốc đúng giờ, báo chủ ngay nhé!","Cảm ơn bạn đã giúp mình!"];
+const picURL = i => "anh/" + PICS[i] + ".webp";
+let pic = 0;
 const $ = id => document.getElementById(id);
 
 function enc(s){const b=new TextEncoder().encode(s);let t="";b.forEach(c=>t+=String.fromCharCode(c));return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
@@ -140,7 +166,13 @@ function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");const t=atob(s);return n
 const clean = s => (s||"").replace(/\|/g,"/").trim();
 function pack(){
   const phone = $("fPhone").value.replace(/[^\d+]/g,"");
-  return enc([clean($("fName").value), $("fKind").value, phone, clean($("fOwner").value), clean($("fNote").value)].join("|"));
+  const lv = $("fLine").value, line = lv === "t" ? (clean($("fLineTxt").value) || "1") : lv;
+  const photo = $("fPhoto").value.trim();
+  // truong 6 anh (bo trong = 0), 7 cau (bo trong = 1; 1 chu so = ma, con lai = tu viet), 8 link anh that
+  const f = [clean($("fName").value), $("fKind").value, phone, clean($("fOwner").value), clean($("fNote").value),
+             pic ? String(pic) : "", line === "1" ? "" : line, /^https:\/\//.test(photo) ? photo.replace(/\|/g,"%7C") : ""];
+  while (f.length > 5 && f[f.length-1] === "") f.pop();
+  return enc(f.join("|"));
 }
 function link(){return SHORT + "#" + pack()}
 
@@ -153,11 +185,18 @@ function pawSVG(cat){
 function showView(h){
   let f;
   try{f=dec(h).split("|")}catch(e){return showMake()}
-  const [name,k,phone,owner,note]=f, kind=KINDS[+k]||"Thú cưng";
+  const [name,k,phone,owner,note,pi,ln,photo]=f, kind=KINDS[+k]||"Thú cưng";
+  const pn = PICS[+pi] ? +pi : 0, line = !ln ? LINES[1] : /^\d$/.test(ln) ? (LINES[+ln]||"") : ln;
   document.title = (name||"Bé") + " – hồ sơ thú cưng";
   $("vName").textContent = name || "Bé nhà mình";
   $("vKind").textContent = kind;
-  $("vIcon").innerHTML = pawSVG(kind.startsWith("Mèo"));
+  const fallback = () => { $("vIcon").innerHTML = pn ? `<img alt="" src="${picURL(pn)}">` : pawSVG(kind.startsWith("Mèo")) };
+  fallback();
+  if (photo && /^https:\/\//.test(photo)) {
+    const im = new Image(); im.alt = ""; im.onload = () => { $("vIcon").innerHTML = ""; $("vIcon").appendChild(im) }; im.src = photo;
+  }
+  $("vLost").textContent = line; $("vLost").classList.toggle("hide", !line);
+  $("vNoteLbl").classList.toggle("hide", !note);
   $("vNote").textContent = note || "Bạn tìm thấy mình à? Gọi giúp chủ mình với nhé, cảm ơn bạn nhiều!";
   $("vOwner").textContent = owner ? ("Chủ của mình: " + owner + (phone ? " · " + phone : "")) : (phone || "");
   const p = phone.replace(/^\+84/,"0");
@@ -177,21 +216,38 @@ async function copyLink(l){
 }
 
 function upd(){
-  const n = HOST_LEN + pack().length, pct = Math.min(100, n/LIMIT*100);
+  const n = link().length, pct = Math.min(100, n/LIMIT*100);
   $("meter").querySelector("i").style.width = pct + "%";
   $("meter").classList.toggle("full", n > LIMIT);
-  $("count").textContent = n > LIMIT ? `Dài quá ${n-LIMIT} ký tự, rút gọn lời nhắn giúp nhé` : `Đã dùng ${n}/${LIMIT} ký tự của thẻ`;
+  $("count").classList.toggle("err", n > LIMIT);
+  $("count").textContent = n > LIMIT2 ? `${n}/${LIMIT} · Quá ${LIMIT2} ký tự, cả tag NTAG215 cũng không chứa được. Rút gọn giúp nhé`
+    : n > LIMIT ? `${n}/${LIMIT} · Quá dung lượng tag NTAG213 — cần tag NTAG215 (tối đa ~${LIMIT2})` : `${n}/${LIMIT} ký tự (tag NTAG213)`;
 }
 function ok(){
   if(!$("fName").value.trim() || $("fPhone").value.replace(/\D/g,"").length < 9){toast("Điền tên bé và số điện thoại nhé");return false}
-  if(HOST_LEN + pack().length > LIMIT){toast("Link dài quá, rút gọn lời nhắn nhé");return false}
+  if(link().length > LIMIT2){toast("Link dài quá, rút gọn lời nhắn hoặc link ảnh nhé");return false}
   return true;
 }
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
 function showMake(){
   $("fKind").innerHTML = KINDS.map((k,i)=>`<option value="${i}">${k}</option>`).join("");
-  if (h) { try { const [n,k,ph,o,no] = dec(h).split("|"); $("fName").value=n||""; $("fKind").value=k||0; $("fPhone").value=ph||""; $("fOwner").value=o||""; $("fNote").value=no||"" } catch(e){} }
-  ["fName","fKind","fPhone","fOwner","fNote"].forEach(id=>$(id).addEventListener("input",upd)); upd();
+  $("fLine").innerHTML = LINES.slice(1).map((t,i)=>`<option value="${i+1}">${t}</option>`).join("")
+    + '<option value="0">(Không hiện dòng này)</option><option value="t">Tự viết…</option>';
+  const setPic = i => { pic = i; [...$("fPics").children].forEach((b,j)=>b.classList.toggle("on", j===i)); upd() };
+  $("fPics").innerHTML = PICS.map((p,i)=>`<button type="button" aria-label="${p||"bàn chân"}">${i ? `<img alt="" loading="lazy" src="${picURL(i)}">` : pawSVG(false)}</button>`).join("");
+  [...$("fPics").children].forEach((b,i)=>b.onclick=()=>setPic(i));
+  const lineUI = () => $("fLineTxt").classList.toggle("hide", $("fLine").value !== "t");
+  if (h) { try {
+    const [n,k,ph,o,no,pi,ln,photo] = dec(h).split("|");
+    $("fName").value=n||""; $("fKind").value=k||0; $("fPhone").value=ph||""; $("fOwner").value=o||""; $("fNote").value=no||"";
+    pic = PICS[+pi] ? +pi : 0;
+    if (!ln) $("fLine").value = "1"; else if (/^\d$/.test(ln)) $("fLine").value = LINES[+ln] || ln==="0" ? ln : "1";
+    else { $("fLine").value = "t"; $("fLineTxt").value = ln }
+    if (photo) { $("fPhoto").value = photo.replace(/%7C/g,"|"); $("fRealBox").open = true }
+  } catch(e){} }
+  lineUI(); setPic(pic);
+  $("fLine").addEventListener("change", lineUI);
+  ["fName","fKind","fPhone","fOwner","fNote","fLine","fLineTxt","fPhoto"].forEach(id=>$(id).addEventListener("input",upd)); upd();
   $("bPrev").onclick = ()=>{ if(ok()) location.href = BASE + "?xt=1#" + pack() };
   $("bCopy").onclick = async ()=>{
     if(!ok()) return;
