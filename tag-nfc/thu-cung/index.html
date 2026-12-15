@@ -118,7 +118,7 @@
         <div class="hint" style="font-size:12px">Ảnh sẽ được tải lên ImgBB và xem được qua link. Không bắt buộc — có thể dùng hình có sẵn.</div>
         <div class="hint" id="upMsg">Ảnh sẽ được cắt vuông, nén nhỏ và tải lên, link tự điền vào ô dưới.</div>
         <input id="fPhoto" inputmode="url" placeholder="https://… link ảnh của bé" style="margin-top:8px">
-        <div class="hint">Hoặc dán link ảnh (https). Ảnh lỗi thì trang tự dùng ảnh đã chọn ở trên.</div>
+        <div class="hint">Hoặc dán link ảnh (https). Muốn bỏ ảnh thật thì bấm 1 trong 5 hình ở trên.</div>
       </details>
       <label for="fNote">Lời nhắn cho người tìm thấy bé</label>
       <textarea id="fNote" maxlength="60" placeholder="VD: Bé hiền, sợ tiếng xe. Có thưởng!"></textarea>
@@ -247,7 +247,7 @@ async function upload(file){
     const fd = new FormData(); fd.append("image", b64); fd.append("name", "a");
     const r = await fetch("https://api.imgbb.com/1/upload?key=" + IBB_KEY, {method:"POST", body:fd}).then(r=>r.json());
     if (!r.success) throw new Error(r.error && r.error.message || "upload");
-    $("fPhoto").value = r.data.url; upd();
+    $("fPhoto").value = r.data.url; $("fPhoto").dispatchEvent(new Event("input"));
     msg("Đã tải ảnh lên ✓"); toast("Đã thêm ảnh của bé");
   } catch(e) { msg("Tải ảnh không được, thử lại hoặc dán link ảnh vào ô dưới nhé") }
   $("bPick").disabled = false;
@@ -257,9 +257,14 @@ function showMake(){
   $("fKind").innerHTML = KINDS.map((k,i)=>`<option value="${i}">${k}</option>`).join("");
   const NAMES = ["Theo giống đã chọn","Chân chó","Chân mèo","Xương chó","Xương cá"];
   $("fPics").innerHTML = ICONS.map((c,i)=>`<button type="button" aria-label="${NAMES[i]}"></button>`).join("");
-  const drawPics = () => [...$("fPics").children].forEach((b,i)=>{ b.innerHTML = avatar(ICONS[i], $("fKind").value); b.classList.toggle("on", ICONS[i]===pic) });
+  const drawPics = () => [...$("fPics").children].forEach((b,i)=>{ b.innerHTML = avatar(ICONS[i], $("fKind").value); b.classList.toggle("on", ICONS[i]===pic && !$("fPhoto").value.trim()) });
   const setPic = c => { pic = c; drawPics(); upd() };
-  [...$("fPics").children].forEach((b,i)=>b.onclick=()=>setPic(ICONS[i]));
+  // Bam 1 trong 5 o = bo anh that dang dung (anh that luon uu tien hon o chon)
+  [...$("fPics").children].forEach((b,i)=>b.onclick=()=>{
+    if ($("fPhoto").value.trim()) { $("fPhoto").value = ""; $("upMsg").textContent = "Đã bỏ ảnh thật, dùng hình có sẵn."; }
+    setPic(ICONS[i]);
+  });
+  $("fPhoto").addEventListener("input", drawPics);
   $("fKind").addEventListener("input", drawPics);
   if (h) { try {
     const [n,k,ph,o,no,pi,ln,photo] = dec(h).split("|");
