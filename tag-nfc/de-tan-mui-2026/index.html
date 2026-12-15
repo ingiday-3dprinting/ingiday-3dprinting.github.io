@@ -578,7 +578,7 @@ function petals(ics){                                  // hoa mai + bieu tuong d
   const ve = p => { p.el.style.transform = `translate(${p.x - p.w / 2 - 9}px,${p.y - p.w / 2 - 9}px) rotate(${p.r}deg)` };
   const bo = p => { p.el.remove(); const k = L.indexOf(p); if (k >= 0) L.splice(k, 1) };
   const one = y0 => {
-    if (document.hidden || L.length > 26) return;
+    if (document.hidden || L.length >= 8) return;
     const k = it(n++), hoa = k === src[0], w = hoa ? 28 + Math.random() * 10 : 40 + Math.random() * 12;
     const el = document.createElement("div"); el.className = "petal"; el.innerHTML = `<img alt="" src="${k}">`;
     el.style.width = el.style.height = w + "px";
@@ -630,8 +630,8 @@ function petals(ics){                                  // hoa mai + bieu tuong d
     }
     requestAnimationFrame(loop);
   };
-  for (let i = 0; i < 14; i++) one(-40 - Math.random() * 220);   // dot dau khi mo thiep
-  const nhip = matchMedia("(prefers-reduced-motion: reduce)").matches ? 2400 : 650;
+  for (let i = 0; i < 6; i++) one(-40 - Math.random() * 220);   // dot dau khi mo thiep
+  const nhip = matchMedia("(prefers-reduced-motion: reduce)").matches ? 3500 : 1800;
   setInterval(() => one(-40), nhip);                    // sau do roi deu, khong dung
   requestAnimationFrame(loop);
 }
