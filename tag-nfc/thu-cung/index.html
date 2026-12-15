@@ -21,7 +21,7 @@
   .sub{text-align:center;font-weight:600;margin-top:4px;opacity:.85}
   .paw{width:92px;height:92px;margin:4px auto 10px;border-radius:50%;background:var(--be);border:2.5px solid var(--nau);display:grid;place-items:center}
   .lost{background:var(--cam);color:#fff;font-weight:700;border-radius:999px;padding:8px 14px;text-align:center;margin:14px auto 4px;width:fit-content;font-size:15px}
-  .note{background:var(--be);border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600;line-height:1.45}
+  .note{background:#FDEBD3;border:2.5px solid var(--cam);border-radius:16px;padding:12px 14px;margin-top:16px;font-weight:700;font-size:18px;line-height:1.45;color:var(--nau);position:relative}
   .row{display:flex;gap:10px;margin-top:14px}
   .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:17px;
        border-radius:16px;padding:14px 10px;border:2.5px solid var(--nau);color:var(--nau);background:#fff;cursor:pointer;font-family:inherit}
@@ -49,7 +49,7 @@
   .ownerbar .btn.main{background:var(--cam);border-color:var(--cam)}
   .paw{overflow:hidden}
   .paw img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
-  .msglbl{font-size:13px;font-weight:600;color:#763C00aa;margin:12px 0 -8px 4px}
+  .msglbl{display:block;font-size:12.5px;font-weight:700;color:var(--cam);margin-bottom:4px;letter-spacing:.2px}
   .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:4px}
   .grid button{aspect-ratio:1;border-radius:50%;border:2.5px solid #763C0033;background:var(--be);padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center}
   .grid button img{width:100%;height:100%;object-fit:cover}
@@ -74,9 +74,7 @@
       <div class="paw" id="vIcon"></div>
       <h1 id="vName"></h1>
       <div class="sub" id="vKind"></div>
-      <div class="lost" id="vLost"></div>
-      <div class="msglbl hide" id="vNoteLbl">Lời nhắn cho người tìm thấy bé:</div>
-      <div class="note" id="vNote"></div>
+      <div class="note"><span class="msglbl hide" id="vNoteLbl">Lời nhắn cho người tìm thấy bé:</span><span id="vNote"></span></div>
       <div class="owner" id="vOwner"></div>
       <div class="row">
         <a class="btn main" id="vCall"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Gọi chủ</a>
@@ -118,9 +116,6 @@
         <input id="fPhoto" inputmode="url" placeholder="https://… link ảnh của bé" style="margin-top:8px">
         <div class="hint">Dán link ảnh bắt đầu bằng https. Ảnh lỗi thì trang tự dùng ảnh đã chọn ở trên.</div>
       </details>
-      <label for="fLine">Dòng chữ cam</label>
-      <select id="fLine"></select>
-      <input id="fLineTxt" class="hide" maxlength="40" placeholder="Tự viết (tối đa 40 ký tự)" style="margin-top:8px">
       <label for="fNote">Lời nhắn cho người tìm thấy bé</label>
       <textarea id="fNote" maxlength="60" placeholder="VD: Bé hiền, sợ tiếng xe. Có thưởng!"></textarea>
 
@@ -156,8 +151,6 @@ const SHORT = "https://ingiday-3dprinting.github.io/p/";      // link ngan ghi v
 const LIMIT = 136, LIMIT2 = 490;                              // NTAG213 / NTAG215
 const PICS = ["","cho-beagle","cho-shiba","cho-husky","cho-corgi","cho-pug","cho-dom","cho-poodle",
   "meo-cam","meo-den","meo-trang","meo-xiem","meo-tam-the","meo-muop","xuong-cho","xuong-ca"]; // KHONG doi thu tu
-const LINES = ["","Giúp mình về nhà nhé!","Nếu thấy mình đi một mình, gọi giúp chủ nhé!","Mình đang đi lạc, gọi chủ giúp mình nhé!",
-  "Mình rất hiền, đừng sợ nhé!","Mình cần thuốc đúng giờ, báo chủ ngay nhé!","Cảm ơn bạn đã giúp mình!"];
 const picURL = i => "anh/" + PICS[i] + ".webp";
 // Ma anh (truong 6): bo trong = theo muc "Be la"; 0 chan cho; 16 chan meo; 14 xuong cho; 15 xuong ca (1-13 giu cho link cu)
 const ICONS = ["", "0", "16", "14", "15"];               // o chon: theo giong + 4 bieu tuong
@@ -175,11 +168,11 @@ function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");const t=atob(s);return n
 const clean = s => (s||"").replace(/\|/g,"/").trim();
 function pack(){
   const phone = $("fPhone").value.replace(/[^\d+]/g,"");
-  const lv = $("fLine").value, line = lv === "t" ? (clean($("fLineTxt").value) || "1") : lv;
+
   const photo = $("fPhoto").value.trim();
   // truong 6 anh (bo trong = 0), 7 cau (bo trong = 1; 1 chu so = ma, con lai = tu viet), 8 link anh that
   const f = [clean($("fName").value), $("fKind").value, phone, clean($("fOwner").value), clean($("fNote").value),
-             pic, line === "1" ? "" : line, /^https:\/\//.test(photo) ? photo.replace(/\|/g,"%7C") : ""];
+             pic, "", /^https:\/\//.test(photo) ? photo.replace(/\|/g,"%7C") : ""];
   while (f.length > 5 && f[f.length-1] === "") f.pop();
   return enc(f.join("|"));
 }
@@ -195,7 +188,6 @@ function showView(h){
   let f;
   try{f=dec(h).split("|")}catch(e){return showMake()}
   const [name,k,phone,owner,note,pi,ln,photo]=f, kind=KINDS[+k]||"Thú cưng";
-  const line = !ln ? LINES[1] : /^\d$/.test(ln) ? (LINES[+ln]||"") : ln;
   document.title = (name||"Bé") + " – hồ sơ thú cưng";
   $("vName").textContent = name || "Bé nhà mình";
   $("vKind").textContent = kind;
@@ -204,7 +196,6 @@ function showView(h){
   if (photo && /^https:\/\//.test(photo)) {
     const im = new Image(); im.alt = ""; im.onload = () => { $("vIcon").innerHTML = ""; $("vIcon").appendChild(im) }; im.src = photo;
   }
-  $("vLost").textContent = line; $("vLost").classList.toggle("hide", !line);
   $("vNoteLbl").classList.toggle("hide", !note);
   $("vNote").textContent = note || "Bạn tìm thấy mình à? Gọi giúp chủ mình với nhé, cảm ơn bạn nhiều!";
   $("vOwner").textContent = owner ? ("Chủ của mình: " + owner + (phone ? " · " + phone : "")) : (phone || "");
@@ -240,26 +231,20 @@ function ok(){
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
 function showMake(){
   $("fKind").innerHTML = KINDS.map((k,i)=>`<option value="${i}">${k}</option>`).join("");
-  $("fLine").innerHTML = LINES.slice(1).map((t,i)=>`<option value="${i+1}">${t}</option>`).join("")
-    + '<option value="0">(Không hiện dòng này)</option><option value="t">Tự viết…</option>';
   const NAMES = ["Theo giống đã chọn","Chân chó","Chân mèo","Xương chó","Xương cá"];
   $("fPics").innerHTML = ICONS.map((c,i)=>`<button type="button" aria-label="${NAMES[i]}"></button>`).join("");
   const drawPics = () => [...$("fPics").children].forEach((b,i)=>{ b.innerHTML = avatar(ICONS[i], $("fKind").value); b.classList.toggle("on", ICONS[i]===pic) });
   const setPic = c => { pic = c; drawPics(); upd() };
   [...$("fPics").children].forEach((b,i)=>b.onclick=()=>setPic(ICONS[i]));
   $("fKind").addEventListener("input", drawPics);
-  const lineUI = () => $("fLineTxt").classList.toggle("hide", $("fLine").value !== "t");
   if (h) { try {
     const [n,k,ph,o,no,pi,ln,photo] = dec(h).split("|");
     $("fName").value=n||""; $("fKind").value=k||0; $("fPhone").value=ph||""; $("fOwner").value=o||""; $("fNote").value=no||"";
     pic = ICONS.includes(pi||"") ? (pi||"") : "";
-    if (!ln) $("fLine").value = "1"; else if (/^\d$/.test(ln)) $("fLine").value = LINES[+ln] || ln==="0" ? ln : "1";
-    else { $("fLine").value = "t"; $("fLineTxt").value = ln }
     if (photo) { $("fPhoto").value = photo.replace(/%7C/g,"|"); $("fRealBox").open = true }
   } catch(e){} }
-  lineUI(); setPic(pic);
-  $("fLine").addEventListener("change", lineUI);
-  ["fName","fKind","fPhone","fOwner","fNote","fLine","fLineTxt","fPhoto"].forEach(id=>$(id).addEventListener("input",upd)); upd();
+  setPic(pic);
+  ["fName","fKind","fPhone","fOwner","fNote","fPhoto"].forEach(id=>$(id).addEventListener("input",upd)); upd();
   $("bPrev").onclick = ()=>{ if(ok()) location.href = BASE + "?xt=1#" + pack() };
   $("bCopy").onclick = async ()=>{
     if(!ok()) return;
