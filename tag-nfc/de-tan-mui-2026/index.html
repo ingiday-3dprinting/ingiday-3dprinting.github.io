@@ -439,17 +439,34 @@ function moc(t, to){                                   // tieng mo go
   o.connect(g); g.connect(AM.out); g.gain.setValueAtTime(to, t); g.gain.exponentialRampToValueAtTime(.0008, t + .07);
   o.start(t); o.stop(t + .09);
 }
-// Giai dieu ngu cung tu soan, 8 o nhip x 8 not moc don, lap lai
-const GIAI = [69,71,74,71,69,66,69,0, 64,66,69,66,64,62,64,0, 69,71,74,76,74,71,69,71, 66,64,62,64,66,0,62,0,
-              74,76,78,76,74,71,74,0, 71,74,71,69,66,69,71,0, 69,71,74,76,78,76,74,71, 69,66,64,66,62,0,0,0];
-const TRAM = [50,45,47,50,50,47,45,50], NHIP = 60 / 112 / 2;
+// Trong / chum choe / hat: nhieu trang tao 1 lan
+function nzBuf(){ const c = AM.ctx; if (!AM.nz){ const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AM.nz = b } return AM.nz }
+function nhieu(t, loc, f, dai, to){
+  const c = AM.ctx, s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = nzBuf(); q.type = loc; q.frequency.value = f; s.connect(q); q.connect(g); g.connect(AM.out);
+  g.gain.setValueAtTime(to, t); g.gain.exponentialRampToValueAtTime(.0008, t + dai); s.start(t); s.stop(t + dai + .02);
+}
+function trong(t, to){                                 // trong lan: "tung"
+  const c = AM.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(48, t + .14);
+  o.connect(g); g.connect(AM.out); g.gain.setValueAtTime(to, t); g.gain.exponentialRampToValueAtTime(.0008, t + .32);
+  o.start(t); o.stop(t + .35);
+}
+// Giai dieu ngu cung tu soan, nhanh 150 nhip/phut, 8 o x 8 not moc don, lap lai
+const GIAI = [74,74,76,78,81,78,76,74, 76,78,81,83,81,78,76,0, 74,74,76,78,81,83,86,83, 81,78,76,78,74,0,74,0,
+              86,83,81,83,86,88,86,83, 81,83,81,78,76,78,81,0, 78,81,83,86,83,81,78,76, 74,76,78,76,74,0,74,0];
+const TRAM = [50,50,47,45,43,45,47,50], NHIP = 60 / 150 / 2;
 function nhacLap(){
   const c = AM.ctx; if (!c || !AM.nhac) return;
   while (AM.next < c.currentTime + .5){
-    const b = AM.buoc % 64, t = AM.next;
-    if (GIAI[b]) gay(GIAI[b], t, .9, .16);
-    if (b % 4 === 0) gay(TRAM[b >> 3] - (b % 8 ? 0 : 0), t, 1.2, .13);
-    if (b % 4 === 2) moc(t, .05);
+    const b = AM.buoc % 64, k = b % 8, t = AM.next;
+    if (GIAI[b]) gay(GIAI[b], t, .5, .12);
+    gay(TRAM[b >> 3] + (k % 2 ? 12 : 0), t, .22, .09);                 // bass nay quang tam
+    if (k === 0 || k === 3 || k === 4) trong(t, k === 0 ? .42 : .3);    // tung .. tung-tung
+    if (k === 2 || k === 6) nhieu(t, "bandpass", 1900, .12, .16);       // phach
+    nhieu(t, "highpass", 7500, .035, k % 2 ? .025 : .04);               // hat
+    if (k === 0 && (b === 0 || b === 32)) nhieu(t, "highpass", 4500, 1.1, .07);   // chum choe
     AM.buoc++; AM.next += NHIP;
   }
 }
