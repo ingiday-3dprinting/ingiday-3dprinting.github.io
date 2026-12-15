@@ -43,6 +43,8 @@
   .card .ic .x{position:absolute;right:-11px;top:-11px;width:24px;height:24px;border-radius:50%;background:#7A0C16;color:#fff;border:2px solid #fff;
                font:700 15px/18px Quicksand,sans-serif;text-align:center;padding:0;display:none;cursor:pointer}
   .card.edit .ic.sel .x{display:block}
+  .card .ic .r{position:absolute;right:-11px;bottom:-11px;width:26px;height:26px;border-radius:50%;background:#F6C945;color:#7A0C16;border:2px solid #fff;font:700 16px/20px Quicksand,sans-serif;text-align:center;padding:0;display:none;cursor:grab;touch-action:none;box-shadow:0 1px 3px #0005}
+  .card.edit .ic.sel .r{display:block}
 
   /* ===== Trinh tao ===== */
   #make .wrap{max-width:460px;margin:0 auto;padding:0 14px 40px}
@@ -80,8 +82,10 @@
   .slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
   .slot{display:flex;gap:6px;align-items:center}
   .slot b{width:14px;font-size:13px;text-align:center;color:var(--do)}
-  .slot select{padding:7px 4px;font-size:14px;min-width:0}
+  .slot select{padding:7px 4px;font-size:14px;min-width:0;flex:1 1 0;width:0}
   .slot button{flex:none;width:30px;height:34px;border-radius:10px;border:2px solid #C8102E55;background:#fff;color:var(--do);font-weight:700;font-size:18px;cursor:pointer}
+  .slot.tu{grid-column:1/-1;flex-wrap:wrap;background:#FFF6E3;border-radius:12px;padding:6px}
+  .slot.tu input{flex:1 1 100%;margin-left:20px;padding:8px 10px;font-size:15px}
   .odds{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
   .odds span{background:#FFF1C9;border:1.5px solid #E8B93A;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
   .meter{height:10px;border-radius:99px;background:#C8102E22;overflow:hidden}
@@ -149,7 +153,7 @@
   <div class="wrap">
     <div class="stage">
       <div class="card edit" id="eCard"></div>
-      <div class="tip">Kéo biểu tượng để đổi chỗ · chạm giữ hoặc bấm × để xóa</div>
+      <div class="tip">Kéo biểu tượng để đổi chỗ · kéo nút ↻ để xoay · chạm giữ hoặc bấm × để xóa</div>
     </div>
 
     <div class="box"><h2>1. Chọn dê</h2><div class="goats" id="eGoats"></div></div>
@@ -285,12 +289,28 @@ const ICONS = [
 // ===== 16 gia tri o vong quay (KHONG doi thu tu: ma trong link) =====
 const VAL = ["1k","2k","5k","10k","20k","50k","100k","200k","500k","1tr","2tr","5tr","10tr","Thêm lượt","Chúc may mắn lần sau","Một cái ôm"];
 const TIEN = [1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5,5e5,1e6,2e6,5e6,1e7];
-const NHAN = i => i < 13 ? VAL[i] : ["Thêm lượt","May mắn lần sau","Cái ôm 🤗"][i-13];
+VAL[0] = "Tự ghi…";                                     // ma 0 (truoc la 1k) = o nguoi tang tu ghi so tien / chu
+const MENU = [3,4,5,6,7,8,15,13,14,0];                    // cac lua chon hien trong trinh tao
 const vnd = n => n.toLocaleString("vi-VN") + "đ";
+// O tu ghi: "88k", "88.000", "1tr", "1,5 triệu", "200000đ" -> so tien; con lai la chu
+function tien(s){
+  const t = norm(s).toLowerCase().replace(/\s+/g, "");
+  let m = t.match(/^(\d+(?:[.,]\d+)?)(k|nghìn|ngàn|tr|triệu|củ)$/);
+  if (m){ const v = parseFloat(m[1].replace(",", ".")) * (/^(k|nghìn|ngàn)$/.test(m[2]) ? 1e3 : 1e6); return v >= 1 ? Math.round(v) : 0 }
+  m = t.match(/^(\d{1,3}(?:[.,]\d{3})+|\d{4,})(đ|d|vnđ|vnd)?$/);
+  return m ? +m[1].replace(/[.,]/g, "") : 0;
+}
+const gon = n => n >= 1e6 ? (n / 1e6).toLocaleString("vi-VN", {maximumFractionDigits: 2}) + "tr" : (n / 1e3).toLocaleString("vi-VN", {maximumFractionDigits: 1}) + "k";
+// nhan tren vong quay (o: [ma, chu tu ghi])
+function NHAN([v, t]){
+  if (v === 0){ const n = tien(t); return n ? gon(n) : (norm(t) || "Bí mật") }
+  return v < 13 ? VAL[v] : ["Thêm lượt","May mắn lần sau","Cái ôm 🤗"][v - 13];
+}
 
 // ===== Ma hoa link: nhi phan gon + base64url =====
 // byte0: de(3) nen(3) font(2) · byte1: so bieu tuong(3) vong quay(1) so o-1(3) chu UTF-8(1)
-// moi bieu tuong 2 byte: ma(4) x(6) y(6) · moi o vong quay 4 bit · con lai: loi chuc [0x00 ten nguoi tang]
+// moi bieu tuong 3 byte: ma(4) x(6) y(6) goc(8, 256 muc) · moi o vong quay 4 bit
+// con lai: loi chuc [0x00 ten nguoi tang [0x00 chu o tu ghi 1 [0x00 chu o tu ghi 2 ...]]]
 // Chu: bang 1 byte/ky tu cho tieng Viet (ASCII giu nguyen, 134 chu co dau), ky tu khac (emoji) -> UTF-8
 const VN = (() => { const l = "àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ"; return l + l.toUpperCase() })();
 const vnByte = i => i < 128 ? 0x80 + i : 1 + (i - 128);
@@ -309,13 +329,15 @@ const norm = s => (s || "").normalize("NFC").replace(/\r/g,"").replace(/[ \t]+\n
 
 function pack(S){
   const msg = norm(S.msg), from = norm(S.from), m = msg === MSGS[S.g] ? "" : msg;
-  const utf = !okVN(m + from) ? 1 : 0;
   const sl = S.spin ? S.sl : [];
+  const cu = sl.map((v, i) => v === 0 ? norm(S.cu[i]).replace(/\n/g, " ") : null).filter(t => t !== null);
+  const utf = !okVN(m + from + cu.join("")) ? 1 : 0;
   const a = [S.g << 5 | S.b << 2 | S.f, S.ic.length << 5 | (S.spin ? 1 : 0) << 4 | (S.spin ? sl.length - 1 : 0) << 1 | utf];
-  S.ic.forEach(([c, x, y]) => { const v = c << 12 | x << 6 | y; a.push(v >> 8, v & 255) });
+  S.ic.forEach(([c, x, y, r]) => { const v = c << 12 | x << 6 | y; a.push(v >> 8, v & 255, (r || 0) & 255) });
   for (let i = 0; i < sl.length; i += 2) a.push(sl[i] << 4 | (sl[i+1] ?? 0));
   a.push(...txtEnc(m, utf));
-  if (from) a.push(0, ...txtEnc(from, utf));
+  if (from || cu.length) a.push(0, ...txtEnc(from, utf));
+  cu.forEach(t => a.push(0, ...txtEnc(t, utf)));
   return b64(a);
 }
 function unpack(str){
@@ -325,12 +347,15 @@ function unpack(str){
   const n = a[1] >> 5, ns = (a[1] >> 1 & 7) + 1, utf = a[1] & 1;
   if (n > 4) throw 0;
   let p = 2;
-  for (let i = 0; i < n; i++, p += 2){ const v = a[p] << 8 | a[p+1]; S.ic.push([v >> 12, v >> 6 & 63, v & 63]) }
+  for (let i = 0; i < n; i++, p += 3){ const v = a[p] << 8 | a[p+1]; S.ic.push([v >> 12, v >> 6 & 63, v & 63, a[p+2]]) }
   if (S.spin){ for (let i = 0; i < ns; i++) S.sl.push(i % 2 ? a[p + (i >> 1)] & 15 : a[p + (i >> 1)] >> 4); p += Math.ceil(ns / 2) }
-  if (p > a.length) throw 0;
-  const t = a.slice(p), z = t.indexOf(0);
-  S.msg = txtDec(z < 0 ? t : t.slice(0, z), utf) || MSGS[S.g];
-  S.from = z < 0 ? "" : txtDec(t.slice(z + 1), utf);
+  if (p > a.length || S.ic.some(q => q[3] === undefined)) throw 0;
+  const parts = [[]];                                    // tach phan chu theo byte 0x00
+  a.slice(p).forEach(k => k === 0 ? parts.push([]) : parts[parts.length - 1].push(k));
+  const tx = parts.map(b => txtDec(b, utf));
+  S.msg = tx[0] || MSGS[S.g];
+  S.from = tx[1] || "";
+  let j = 2; S.cu = S.sl.map(v => v === 0 ? (tx[j++] || "") : "");
   return S;
 }
 
@@ -345,10 +370,11 @@ function paint(el, S, edit){
   mt.textContent = norm(S.msg) || MSGS[S.g];
   fr.textContent = norm(S.from) ? "Từ: " + norm(S.from) : "";
   fr.classList.toggle("hide", !norm(S.from));
-  S.ic.forEach(([c, x, y], i) => {
+  S.ic.forEach(([c, x, y, r], i) => {
     const d = document.createElement("div");
     d.className = "ic"; d.dataset.i = i; d.style.left = (x / 63 * 100) + "%"; d.style.top = (y / 63 * 100) + "%";
-    d.innerHTML = ICONS[c][1] + (edit ? '<button class="x" aria-label="Xóa">×</button>' : "");
+    d.innerHTML = ICONS[c][1] + (edit ? '<button class="x" aria-label="Xóa">×</button><button class="r" aria-label="Xoay">↻</button>' : "");
+    d.firstElementChild.style.transform = `rotate(${(r || 0) * 360 / 256}deg)`;
     el.appendChild(d);
   });
   fit(el, S);
@@ -361,15 +387,17 @@ function fit(el, S){                                   // co chu cho vua o loi c
 }
 
 // ===== Vong quay =====
-function wheelSVG(sl){
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+function wheelSVG(sl, cu){
   const n = sl.length, R = 100, c = ["#D7192D","#F6C945"];
   let s = "";
   sl.forEach((v, i) => {
     const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2, am = (a0 + a1) / 2;
     const col = n % 2 && i === n - 1 ? "#E08A2E" : c[i % 2], tc = col === "#F6C945" ? "#8B1220" : "#FFF3C4";
     s += `<path d="M0 0L${R*Math.cos(a0)} ${R*Math.sin(a0)}A${R} ${R} 0 0 1 ${R*Math.cos(a1)} ${R*Math.sin(a1)}Z" fill="${col}" stroke="#FFF3C4" stroke-width="1.2"/>`;
-    const deg = am * 180 / Math.PI, t = NHAN(v), fs = t.length > 9 ? 7.2 : t.length > 5 ? 9 : 12;
-    s += `<text transform="rotate(${deg}) translate(60 0)" font-size="${fs}" font-weight="700" fill="${tc}" text-anchor="middle" dominant-baseline="middle" font-family="Quicksand,sans-serif">${t}</text>`;
+    let t = NHAN([v, cu[i]]); if ([...t].length > 16) t = [...t].slice(0, 15).join("") + "…";
+    const deg = am * 180 / Math.PI, L = [...t].length, fs = L > 12 ? 6 : L > 9 ? 7.2 : L > 5 ? 9 : 12;
+    s += `<text transform="rotate(${deg}) translate(60 0)" font-size="${fs}" font-weight="700" fill="${tc}" text-anchor="middle" dominant-baseline="middle" font-family="Quicksand,sans-serif">${esc(t)}</text>`;
   });
   // xoay ca the div (HTML) quanh tam 50% 50%; tam "LOC" la lop rieng dung yen
   return `<div class="rot"><svg viewBox="-110 -110 220 220"><circle r="108" fill="#8E0B1F" stroke="#F6C945" stroke-width="4"/>` +
@@ -377,10 +405,10 @@ function wheelSVG(sl){
     `${s}</svg></div><div class="hub">LỘC</div>`;
 }
 let quay = 0, dangQuay = false;
-function openWheel(sl){
+function openWheel(sl, cu){
   const ov = document.createElement("div");
   ov.className = "ov";
-  ov.innerHTML = `<h3>🧧 Vòng quay lì xì</h3><div class="wheel">${wheelSVG(sl)}<svg class="ptr" viewBox="0 0 34 40"><path d="M17 40L2 8a15 15 0 1 1 30 0z" fill="#F6C945" stroke="#8E0B1F" stroke-width="3"/><circle cx="17" cy="14" r="5" fill="#8E0B1F"/></svg></div>
+  ov.innerHTML = `<h3>🧧 Vòng quay lì xì</h3><div class="wheel">${wheelSVG(sl, cu)}<svg class="ptr" viewBox="0 0 34 40"><path d="M17 40L2 8a15 15 0 1 1 30 0z" fill="#F6C945" stroke="#8E0B1F" stroke-width="3"/><circle cx="17" cy="14" r="5" fill="#8E0B1F"/></svg></div>
     <div class="row"><button class="btn" id="wBack" style="background:#fff">Quay lại thiệp</button><button class="btn vang" id="wGo">Quay!</button></div>`;
   document.body.appendChild(ov);
   const g = ov.querySelector(".rot"); quay = 0;
@@ -391,15 +419,17 @@ function openWheel(sl){
     const n = sl.length, k = Math.floor(Math.random() * n), seg = 360 / n, jit = (Math.random() - .5) * seg * .7;
     quay += 360 * 5 + ((360 - (k + .5) * seg - jit - quay % 360) % 360 + 360) % 360;
     g.style.transition = "transform 4.2s cubic-bezier(.15,.75,.18,1)"; g.style.transform = `rotate(${quay}deg)`;
-    setTimeout(() => { dangQuay = false; result(sl[k], go) }, 4300);
+    setTimeout(() => { dangQuay = false; result(sl[k], cu[k], go) }, 4300);
   };
   ov.querySelector("#wGo").onclick = go;
   setTimeout(go, 350);
 }
-function result(v, again){
+function result(v, cu, again){
   const p = document.createElement("div"); p.className = "pop";
-  let big, txt;
-  if (v < 13){ big = vnd(TIEN[v]); txt = "Chúc mừng! Bạn nhận được " + vnd(TIEN[v]) + " — chụp màn hình gửi người tặng để nhận lì xì nhé"; confetti() }
+  let big, txt, n = v === 0 ? tien(cu) : 0;
+  if (v === 0 && !n){ big = esc(norm(cu) || "Bí mật"); txt = "Chúc mừng! Bạn nhận được: " + big + " — chụp màn hình gửi người tặng để nhận nhé"; confetti() }
+  else if (v === 0){ big = vnd(n); txt = "Chúc mừng! Bạn nhận được " + vnd(n) + " — chụp màn hình gửi người tặng để nhận lì xì nhé"; confetti() }
+  else if (v < 13){ big = vnd(TIEN[v]); txt = "Chúc mừng! Bạn nhận được " + vnd(TIEN[v]) + " — chụp màn hình gửi người tặng để nhận lì xì nhé"; confetti() }
   else if (v === 13){ big = "Thêm lượt!"; txt = "Bạn được quay thêm một lượt nữa, thử vận may tiếp nào!" }
   else if (v === 14){ big = "Chúc may mắn lần sau"; txt = "Lần này chưa trúng rồi, quay lại thử tiếp nhé!" }
   else { big = "Một cái ôm 🤗"; txt = "Chúc mừng! Bạn nhận được một cái ôm thật chặt — chụp màn hình gửi người tặng để nhận nhé"; confetti() }
@@ -430,9 +460,10 @@ function petals(){                                     // hoa mai roi nhe khi mo
     document.body.appendChild(im); setTimeout(() => im.remove(), 10500);
   }
 }
-function toast(t){ const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2400) }
+function toast(t, ms = 2400){ const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), ms) }
 async function copyLink(l){
-  try { await navigator.clipboard.writeText(l); toast("Đã chép link! Dán vào NFC Tools nhé") }
+  const msg = l.length > LIM1 ? `Đã chép! Link dài ${l.length} ký tự — nhớ ghi vào tag NTAG215, tag thường không đủ chỗ` : "Đã chép link! Dán vào NFC Tools nhé";
+  try { await navigator.clipboard.writeText(l); toast(msg, l.length > LIM1 ? 4500 : 2400) }
   catch(e){ prompt("Giữ để chép link này:", l) }
 }
 
@@ -444,7 +475,7 @@ function showView(h){
   paint($("vCard"), S, false);
   addEventListener("resize", () => fit($("vCard"), S));
   if (document.fonts) document.fonts.ready.then(() => fit($("vCard"), S));
-  if (S.spin && S.sl.length){ $("vSpin").classList.remove("hide"); $("vSpin").onclick = () => openWheel(S.sl) }
+  if (S.spin && S.sl.length){ $("vSpin").classList.remove("hide"); $("vSpin").onclick = () => openWheel(S.sl, S.cu) }
   petals();
   if (Q.has("xt")){
     $("ownerBar").classList.remove("hide");
@@ -456,8 +487,8 @@ function showView(h){
 // ===== Trinh tao =====
 let S, sel = -1;
 function showMake(){
-  S = {g: 0, b: 0, f: 0, ic: [], spin: false, sl: [3,4,5,6,15,13], msg: MSGS[0], from: ""};
-  if (h){ try { const T = unpack(h); Object.assign(S, T); if (!T.spin) S.sl = [3,4,5,6,15,13] } catch(e){} }
+  S = {g: 0, b: 0, f: 0, ic: [], spin: false, sl: [3,4,5,6,15,13], cu: [], msg: MSGS[0], from: ""};
+  if (h){ try { const T = unpack(h); Object.assign(S, T); if (!T.spin){ S.sl = [3,4,5,6,15,13]; S.cu = [] } } catch(e){} }
   $("make").classList.remove("hide"); $("view").classList.add("hide");
   $("eGoats").innerHTML = GOATS.map((n, i) => `<button type="button" data-i="${i}"><img alt="" src="${goatSrc(i)}">${n.replace("Dê ","")}</button>`).join("");
   $("eBgs").innerHTML = BGS.map((b, i) => `<button type="button" data-i="${i}" style="background:${b.css}"><i style='background-image:${b.uri}'></i><span>${b.n}</span></button>`).join("");
@@ -472,14 +503,18 @@ function showMake(){
   $("eIcons").onclick = e => { const b = e.target.closest("button"); if (!b) return;
     if (S.ic.length >= 4){ toast("Tối đa 4 biểu tượng, xóa bớt rồi thêm nhé"); return }
     const spots = [[12,9],[51,9],[9,33],[54,33]], free = spots.find(([x,y]) => !S.ic.some(q => Math.abs(q[1]-x) < 6 && Math.abs(q[2]-y) < 6)) || [32,20];
-    S.ic.push([+b.dataset.i, ...free]); sel = S.ic.length - 1; sync() };
+    S.ic.push([+b.dataset.i, ...free, 0]); sel = S.ic.length - 1; sync() };
   $("eMsg").oninput = $("eFrom").oninput = () => { S.msg = $("eMsg").value; S.from = $("eFrom").value; draw(); upd() };
   $("eSpin").onchange = () => { S.spin = $("eSpin").checked; sync() };
-  $("eAdd").onclick = () => { if (S.sl.length < 8){ S.sl.push(5); sync() } else toast("Vòng quay tối đa 8 ô") };
-  $("eTry").onclick = () => openWheel(S.sl);
-  $("eSlots").onchange = e => { const s = e.target.closest("select"); if (s){ S.sl[+s.dataset.i] = +s.value; sync() } };
+  $("eAdd").onclick = () => { if (S.sl.length < 8){ S.sl.push(5); S.cu.push(""); sync() } else toast("Vòng quay tối đa 8 ô") };
+  $("eTry").onclick = () => openWheel(S.sl, S.cu);
+  $("eSlots").onchange = e => { const s = e.target.closest("select"); if (!s) return;
+    const i = +s.dataset.i; S.sl[i] = +s.value; sync();
+    if (S.sl[i] === 0) $("eSlots").querySelector(`input[data-i="${i}"]`)?.focus() };
+  $("eSlots").oninput = e => { const t = e.target.closest("input"); if (!t) return;   // go chu: khong ve lai danh sach (giu con tro)
+    S.cu[+t.dataset.i] = t.value; odds(); upd() };
   $("eSlots").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-    if (S.sl.length <= 2){ toast("Vòng quay cần ít nhất 2 ô"); return } S.sl.splice(+b.dataset.i, 1); sync() };
+    if (S.sl.length <= 2){ toast("Vòng quay cần ít nhất 2 ô"); return } S.sl.splice(+b.dataset.i, 1); S.cu.splice(+b.dataset.i, 1); sync() };
   dragSetup($("eCard"));
   $("bPrev").onclick = () => { if (ok()) location.href = BASE + "?xt=1#" + pack(S) };
   $("bCopy").onclick = () => { if (!ok()) return; const l = link(); $("out").textContent = l; $("out").classList.remove("hide"); copyLink(l) };
@@ -496,10 +531,16 @@ function sync(){
   on("eGoats", S.g); on("eBgs", S.b); on("eFonts", S.f);
   $("eIcN").textContent = S.ic.length + "/4"; $("eIcons").classList.toggle("full", S.ic.length >= 4);
   $("eSpinBox").classList.toggle("hide", !S.spin);
-  $("eSlots").innerHTML = S.sl.map((v, i) => `<div class="slot"><b>${i+1}</b><select data-i="${i}">${VAL.map((t, j) => `<option value="${j}"${j === v ? " selected" : ""}>${t}</option>`).join("")}</select><button type="button" data-i="${i}" aria-label="Xóa ô">×</button></div>`).join("");
-  const cnt = {}; S.sl.forEach(v => cnt[v] = (cnt[v] || 0) + 1);
-  $("eOdds").innerHTML = Object.keys(cnt).sort((a, b) => a - b).map(v => `<span>${VAL[v]}: ${(cnt[v] / S.sl.length * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1})}%</span>`).join("");
-  draw(); upd();
+  $("eSlots").innerHTML = S.sl.map((v, i) => `<div class="slot${v === 0 ? " tu" : ""}"><b>${i+1}</b><select data-i="${i}">` +
+    (MENU.includes(v) ? MENU : [...MENU, v]).map(j => `<option value="${j}"${j === v ? " selected" : ""}>${VAL[j]}</option>`).join("") +
+    `</select><button type="button" data-i="${i}" aria-label="Xóa ô">×</button>` +
+    (v === 0 ? `<input data-i="${i}" maxlength="18" placeholder="VD: 88k, 1tr, Trà sữa" value="${esc(S.cu[i] || "")}">` : "") + `</div>`).join("");
+  odds(); draw(); upd();
+}
+function odds(){                                       // % ra cua tung gia tri (o giong nhau gop lai)
+  const cnt = new Map();
+  S.sl.forEach((v, i) => { const k = NHAN([v, S.cu[i]]); cnt.set(k, (cnt.get(k) || 0) + 1) });
+  $("eOdds").innerHTML = [...cnt].map(([k, c]) => `<span>${esc(k)}: ${(c / S.sl.length * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1})}%</span>`).join("");
 }
 function upd(){
   const n = link().length, w = n > LIM1, e = n > LIM2;
@@ -516,6 +557,13 @@ function dragSetup(card){
   card.addEventListener("pointerdown", e => {
     const x = e.target.closest(".x");
     if (x){ e.preventDefault(); del(+x.parentNode.dataset.i); return }
+    const rh = e.target.closest(".r");
+    if (rh){                                           // nut xoay: keo quanh tam bieu tuong
+      e.preventDefault();
+      const ic = rh.parentNode, i = +ic.dataset.i, b = ic.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+      d = {rot: true, i, ic, cx, cy, a0: Math.atan2(e.clientY - cy, e.clientX - cx), r0: (S.ic[i][3] || 0) * 360 / 256};
+      rh.setPointerCapture(e.pointerId); return;
+    }
     const ic = e.target.closest(".ic");
     if (!ic){ if (sel >= 0){ sel = -1; draw() } return }
     e.preventDefault();
@@ -526,6 +574,14 @@ function dragSetup(card){
   });
   card.addEventListener("pointermove", e => {
     if (!d) return;
+    if (d.rot){
+      let deg = d.r0 + (Math.atan2(e.clientY - d.cy, e.clientX - d.cx) - d.a0) * 180 / Math.PI;
+      deg = ((deg % 360) + 360) % 360;
+      const g = Math.round(deg / 45) * 45; if (Math.abs(deg - g) < 5) deg = g % 360;   // hut ve 0/45/90...
+      const r = Math.round(deg * 256 / 360) & 255;
+      S.ic[d.i][3] = r; d.ic.firstElementChild.style.transform = `rotate(${r * 360 / 256}deg)`; d.moved = true;
+      return;
+    }
     if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 6){ d.moved = true; clearTimeout(d.t) }
     if (!d.moved) return;
     const r = card.getBoundingClientRect();
