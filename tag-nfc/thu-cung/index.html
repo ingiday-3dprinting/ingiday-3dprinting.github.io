@@ -155,7 +155,7 @@ const SHORT = "https://ingiday-3dprinting.github.io/p/";      // link ngan ghi v
 const LIMIT = 136;                                            // NTAG213
 const PICS = ["","cho-beagle","cho-shiba","cho-husky","cho-corgi","cho-pug","cho-dom","cho-poodle",
   "meo-cam","meo-den","meo-trang","meo-xiem","meo-tam-the","meo-muop","xuong-cho","xuong-ca"]; // KHONG doi thu tu
-const IBB = "https://i.ibb.co/", IBB_KEY = "cdcbf91172de24ea316175a0309343e7";
+const IBB = "https://i.ibb.co/", UPLOAD = "https://ingiday-anh.ingiday-anh.workers.dev/upload";   // Worker giu key ImgBB
 const unPhoto = p => p && p[0] === "~" ? IBB + p.slice(1) : (p||"").replace(/%7C/g,"|");   // "~" = link i.ibb.co rut gon
 const picURL = i => "anh/" + PICS[i] + ".webp";
 // Ma anh (truong 6): bo trong = theo muc "Be la"; 0 chan cho; 16 chan meo; 14 xuong cho; 15 xuong ca (1-13 giu cho link cu)
@@ -242,14 +242,17 @@ async function upload(file){
     const s = Math.min(bmp.width, bmp.height), N = Math.min(400, s), c = document.createElement("canvas");
     c.width = c.height = N;
     c.getContext("2d").drawImage(bmp, (bmp.width-s)/2, (bmp.height-s)/2, s, s, 0, 0, N, N);
-    const b64 = c.toDataURL("image/jpeg", .82).split(",")[1];
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
     msg("Đang tải ảnh lên…");
-    const fd = new FormData(); fd.append("image", b64); fd.append("name", "a");
-    const r = await fetch("https://api.imgbb.com/1/upload?key=" + IBB_KEY, {method:"POST", body:fd}).then(r=>r.json());
-    if (!r.success) throw new Error(r.error && r.error.message || "upload");
-    $("fPhoto").value = r.data.url; $("fPhoto").dispatchEvent(new Event("input"));
+    let res;
+    try { res = await fetch(UPLOAD, {method:"POST", headers:{"Content-Type":"image/jpeg"}, body:blob}) }
+    catch(e) { throw new Error("Mạng đang lỗi, kiểm tra kết nối rồi thử lại nhé") }
+    if (res.status === 429) throw new Error("Bạn tải ảnh hơi nhiều, thử lại sau ít phút");
+    const r = await res.json().catch(()=>({}));
+    if (!res.ok || !r.id) throw new Error("Tải ảnh không được, thử lại hoặc dùng hình có sẵn nhé");
+    $("fPhoto").value = IBB + r.id; $("fPhoto").dispatchEvent(new Event("input"));
     msg("Đã tải ảnh lên ✓"); toast("Đã thêm ảnh của bé");
-  } catch(e) { msg("Tải ảnh không được, thử lại hoặc dán link ảnh vào ô dưới nhé") }
+  } catch(e) { msg(e.message && /[à-ỹ]/i.test(e.message) ? e.message : "Tải ảnh không được, thử lại hoặc dùng hình có sẵn nhé") }
   $("bPick").disabled = false;
 }
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
