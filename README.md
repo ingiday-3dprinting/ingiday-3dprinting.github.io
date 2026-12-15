@@ -45,7 +45,7 @@ Thông tin thú cưng **không được lưu trên máy chủ nào**. Toàn bộ
 tag-nfc/
 ├── de-tan-mui-2026/     Bộ 8 Dê Tết: trang tổng + 8 trang video (1 → 8)
 └── thu-cung/            Trang tạo và xem hồ sơ thú cưng
-de/, p/                  Đường dẫn ngắn cho tag đã ghi (tự chuyển sang trang mới)
+p/                       Đường dẫn ngắn cho link hồ sơ thú cưng (tự chuyển sang tag-nfc/thu-cung/)
 ```
 
 ---
