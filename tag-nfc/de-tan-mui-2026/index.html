@@ -409,7 +409,8 @@ function wheelSVG(sl, cu){
     s += `<path d="M0 0L${R*Math.cos(a0)} ${R*Math.sin(a0)}A${R} ${R} 0 0 1 ${R*Math.cos(a1)} ${R*Math.sin(a1)}Z" fill="${col}" stroke="#FFF3C4" stroke-width="1.2"/>`;
     let t = NHAN([v, cu[i]]); if ([...t].length > 16) t = [...t].slice(0, 15).join("") + "…";
     const deg = am * 180 / Math.PI, L = [...t].length, fs = L > 12 ? 6 : L > 9 ? 7.2 : L > 5 ? 9 : 12;
-    s += `<text transform="rotate(${deg}) translate(60 0)" font-size="${fs}" font-weight="700" fill="${tc}" text-anchor="middle" dominant-baseline="middle" font-family="Quicksand,sans-serif">${esc(t)}</text>`;
+    const lat = deg > 90 && deg < 270 ? " rotate(180)" : "";   // nua trai: lat chu cho khoi nguoc
+    s += `<text transform="rotate(${deg}) translate(60 0)${lat}" font-size="${fs}" font-weight="700" fill="${tc}" text-anchor="middle" dominant-baseline="middle" font-family="Quicksand,sans-serif">${esc(t)}</text>`;
   });
   // xoay ca the div (HTML) quanh tam 50% 50%; tam "LOC" la lop rieng dung yen
   return `<div class="rot"><svg viewBox="-110 -110 220 220"><circle r="108" fill="#8E0B1F" stroke="#F6C945" stroke-width="4"/>` +
@@ -526,7 +527,7 @@ function openWheel(sl, cu){
   };
   nut.onclick = () => st === "dung" ? batDau() : dung();
   ov.querySelector("#wBack").onclick = () => { if (st !== "dung") return; cancelAnimationFrame(raf); dangQuay = false; ov.remove() };
-  setTimeout(batDau, 350);
+  amCtx();                                             // cho nguoi xem doc o thuong, bam "Quay!" moi quay
 }
 function result(v, cu, again){
   const p = document.createElement("div"); p.className = "pop";
