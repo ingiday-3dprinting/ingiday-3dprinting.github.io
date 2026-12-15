@@ -456,15 +456,24 @@ function confetti(){
     if (++t < 130) requestAnimationFrame(f); else c.remove();
   })();
 }
-function petals(){                                     // hoa mai roi nhe khi mo thiep, tu xoa
-  const svg = 'data:image/svg+xml,' + encodeURIComponent(ICONS[1][1].replace("<svg ", '<svg width="22" height="22" '));
-  for (let i = 0; i < 14; i++){
-    const im = new Image(); im.src = svg; im.className = "petal"; im.alt = "";
-    im.style.left = (Math.random() * 100) + "vw"; im.style.setProperty("--dx", ((Math.random() - .5) * 120) + "px");
-    im.style.setProperty("--r", (Math.random() * 720 - 360) + "deg"); im.style.animationDuration = (4.5 + Math.random() * 3) + "s";
-    im.style.animationDelay = (Math.random() * 2.2) + "s"; im.style.width = im.style.height = (14 + Math.random() * 12) + "px";
-    document.body.appendChild(im); setTimeout(() => im.remove(), 10500);
-  }
+function petals(ics){                                  // hoa mai + bieu tuong da chon roi lien tuc
+  const codes = [1, ...new Set((ics || []).map(q => q[0]).filter(c => c !== 1))];
+  const src = codes.map(c => 'data:image/svg+xml,' + encodeURIComponent(ICONS[c][1].replace("<svg ", '<svg width="32" height="32" ')));
+  const it = n => src[n % 2 === 0 || src.length === 1 ? 0 : 1 + Math.floor(Math.random() * (src.length - 1))];
+  let n = 0;
+  const one = (delay) => {
+    if (document.hidden || document.querySelectorAll(".petal").length > 26) return;
+    const k = it(n++), hoa = k === src[0];
+    const im = new Image(); im.src = k; im.className = "petal"; im.alt = "";
+    im.style.left = (Math.random() * 100) + "vw"; im.style.setProperty("--dx", ((Math.random() - .5) * 140) + "px");
+    im.style.setProperty("--r", (Math.random() * 720 - 360) * (hoa ? 1 : .35) + "deg");
+    const dur = 5 + Math.random() * 3.5; im.style.animationDuration = dur + "s"; im.style.animationDelay = delay + "s";
+    im.style.width = im.style.height = (hoa ? 14 + Math.random() * 12 : 22 + Math.random() * 10) + "px";
+    document.body.appendChild(im); setTimeout(() => im.remove(), (dur + delay) * 1000 + 300);
+  };
+  for (let i = 0; i < 14; i++) one(Math.random() * 2.2);   // dot dau khi mo thiep
+  const nhip = matchMedia("(prefers-reduced-motion: reduce)").matches ? 2400 : 650;
+  setInterval(() => one(0), nhip);                      // sau do roi deu, khong dung
 }
 function toast(t, ms = 2400){ const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), ms) }
 async function copyLink(l){
@@ -482,7 +491,7 @@ function showView(h){
   addEventListener("resize", () => fit($("vCard"), S));
   if (document.fonts) document.fonts.ready.then(() => fit($("vCard"), S));
   if (S.spin && S.sl.length){ $("vSpin").classList.remove("hide"); $("vSpin").onclick = () => openWheel(S.sl, S.cu) }
-  petals();
+  petals(S.ic);
   if (Q.has("xt")){
     $("ownerBar").classList.remove("hide");
     $("bCopy2").onclick = () => { const l = SHORT + "#" + h; l.length > LIM2 ? toast("Link quá dài, quay lại rút gọn nhé") : copyLink(l) };
