@@ -49,7 +49,8 @@
                font:700 15px/18px Quicksand,sans-serif;text-align:center;padding:0;display:none;cursor:pointer}
   .card.edit .ic.sel .x{display:block}
   .card .ic .r{position:absolute;right:-11px;bottom:-11px;width:26px;height:26px;border-radius:50%;background:#F6C945;color:#7A0C16;border:2px solid #fff;font:700 16px/20px Quicksand,sans-serif;text-align:center;padding:0;display:none;cursor:grab;touch-action:none;box-shadow:0 1px 3px #0005}
-  .card.edit .ic.sel .r{display:block}
+  .card .ic .s{position:absolute;left:-11px;bottom:-11px;width:26px;height:26px;border-radius:50%;background:#fff;color:#7A0C16;border:2px solid #F6C945;font:700 15px/20px Quicksand,sans-serif;text-align:center;padding:0;display:none;cursor:nwse-resize;touch-action:none;box-shadow:0 1px 3px #0005}
+  .card.edit .ic.sel .r,.card.edit .ic.sel .s{display:block}
 
   /* ===== Trinh tao ===== */
   #make .wrap{max-width:460px;margin:0 auto;padding:0 14px 40px}
@@ -162,7 +163,7 @@
   <div class="wrap">
     <div class="stage">
       <div class="card edit" id="eCard"></div>
-      <div class="tip">Kéo biểu tượng để đổi chỗ · kéo nút ↻ để xoay, kéo ra/vào để phóng to/thu nhỏ · chạm giữ hoặc bấm × để xóa</div>
+      <div class="tip">Kéo biểu tượng để đổi chỗ · kéo nút ↻ để xoay · kéo nút ⤡ để phóng to/thu nhỏ · chạm giữ hoặc bấm × để xóa</div>
     </div>
 
     <div class="box"><h2>1. Chọn dê</h2><div class="goats" id="eGoats"></div></div>
@@ -385,7 +386,7 @@ function paint(el, S, edit){
   S.ic.forEach(([c, x, y, r], i) => {
     const d = document.createElement("div");
     d.className = "ic"; d.dataset.i = i; d.style.left = (x / 63 * 100) + "%"; d.style.top = (y / 63 * 100) + "%";
-    d.innerHTML = ICONS[c][1] + (edit ? '<button class="x" aria-label="Xóa">×</button><button class="r" aria-label="Xoay">↻</button>' : "");
+    d.innerHTML = ICONS[c][1] + (edit ? '<button class="x" aria-label="Xóa">×</button><button class="r" aria-label="Xoay">↻</button><button class="s" aria-label="Phóng to, thu nhỏ">⤡</button>' : "");
     d.firstElementChild.style.transform = `rotate(${GOC(r)}deg)`; d.style.width = (17 * SC[(r || 0) & 7]) + "%";
     el.appendChild(d);
   });
@@ -677,11 +678,11 @@ function dragSetup(card){
   card.addEventListener("pointerdown", e => {
     const x = e.target.closest(".x");
     if (x){ e.preventDefault(); del(+x.parentNode.dataset.i); return }
-    const rh = e.target.closest(".r");
-    if (rh){                                           // nut xoay: keo quanh tam bieu tuong
+    const rh = e.target.closest(".r, .s");
+    if (rh){                                           // .r chi xoay, .s chi phong to/thu nho                                           // nut xoay: keo quanh tam bieu tuong
       e.preventDefault();
       const ic = rh.parentNode, i = +ic.dataset.i, b = ic.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-      d = {rot: true, i, ic, cx, cy, a0: Math.atan2(e.clientY - cy, e.clientX - cx), r0: GOC(S.ic[i][3]),
+      d = {rot: true, co: rh.classList.contains("s"), i, ic, cx, cy, a0: Math.atan2(e.clientY - cy, e.clientX - cx), r0: GOC(S.ic[i][3]),
            k0: Math.max(8, Math.hypot(e.clientX - cx, e.clientY - cy)), s0: SC[(S.ic[i][3] || 0) & 7]};
       rh.setPointerCapture(e.pointerId); return;
     }
@@ -696,10 +697,15 @@ function dragSetup(card){
   card.addEventListener("pointermove", e => {
     if (!d) return;
     if (d.rot){                                       // xoay + keo xa/gan tam de phong to/thu nho
-      let deg = d.r0 + (Math.atan2(e.clientY - d.cy, e.clientX - d.cx) - d.a0) * 180 / Math.PI;
-      const g = ((Math.round(deg / 11.25) % 32) + 32) % 32;
-      const want = d.s0 * Math.hypot(e.clientX - d.cx, e.clientY - d.cy) / d.k0;
-      let sc = 0; SC.forEach((v, k) => { if (Math.abs(v - want) < Math.abs(SC[sc] - want)) sc = k });
+      const r0 = S.ic[d.i][3] || 0;
+      let g = r0 >> 3, sc = r0 & 7;
+      if (d.co){                                        // keo ra xa tam: to len, keo vao: nho lai
+        const want = d.s0 * Math.hypot(e.clientX - d.cx, e.clientY - d.cy) / d.k0;
+        sc = 0; SC.forEach((v, k) => { if (Math.abs(v - want) < Math.abs(SC[sc] - want)) sc = k });
+      } else {
+        const deg = d.r0 + (Math.atan2(e.clientY - d.cy, e.clientX - d.cx) - d.a0) * 180 / Math.PI;
+        g = ((Math.round(deg / 11.25) % 32) + 32) % 32;
+      }
       const r = g << 3 | sc;
       S.ic[d.i][3] = r; d.ic.firstElementChild.style.transform = `rotate(${GOC(r)}deg)`; d.ic.style.width = (17 * SC[sc]) + "%"; d.moved = true;
       return;
