@@ -32,16 +32,16 @@
   .card{position:relative;aspect-ratio:300/440;border-radius:18px;overflow:hidden;container-type:inline-size;
         box-shadow:0 8px 22px #5A101033;background-size:cover;user-select:none;-webkit-user-select:none;touch-action:manipulation}
   .card .deco{position:absolute;inset:0;background-size:100% 100%;pointer-events:none}
-  .card .goat{position:absolute;left:50%;top:1.5%;width:70%;transform:translateX(-50%);filter:drop-shadow(0 2cqw 2cqw #0004);pointer-events:none}
+  .card .goat{z-index:3;position:absolute;left:50%;top:1.5%;width:70%;transform:translateX(-50%);filter:drop-shadow(0 2cqw 2cqw #0004);pointer-events:none}
   .card .msg,.card .mbg{position:absolute;left:7%;right:7%;top:55%;bottom:4.5%;border-radius:5cqw}
   .card .mbg{z-index:1;pointer-events:none}
   .card .msg{z-index:4;padding:3cqw 4.5cqw 2.6cqw;display:flex;flex-direction:column;text-align:center;pointer-events:none}
-  .card .gname{position:absolute;left:50%;top:48.3%;transform:translateX(-50%);z-index:2;pointer-events:none;white-space:nowrap;
+  .card .gname{position:absolute;left:50%;top:48.3%;transform:translateX(-50%);z-index:3;pointer-events:none;white-space:nowrap;
                background:linear-gradient(#D62839,#A50E22);color:#FFE9A8;border:.7cqw solid #F6C945;border-radius:99px;
                padding:.6cqw 4cqw .8cqw;font:700 5cqw/1.15 Quicksand,sans-serif;box-shadow:0 1cqw 2cqw #0003}
   .card .mt{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;white-space:pre-wrap;word-break:break-word;line-height:1.22;font-weight:700}
   .card .from{font-size:4.6cqw;font-weight:700;text-align:right;margin-top:1cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card .ic{position:absolute;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;touch-action:none}
+  .card .ic{position:absolute;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;touch-action:none}
   .card .ic svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1cqw 1cqw #0003);pointer-events:none}
   .card.edit{touch-action:none}
   .card.edit .ic{cursor:grab}
@@ -496,6 +496,10 @@ function bup(){                                        // tieng no khi cham hoa 
   o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(1100, t + .07);
   o.connect(g); g.connect(AM.out); g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.0008, t + .12); o.start(t); o.stop(t + .14);
 }
+function leng(){                                       // tieng tien xu leng keng
+  const c = amCtx(); if (!c) return; const t = c.currentTime;
+  [96, 100, 103].forEach((m, i) => gay(m, t + .05 + i * .06, .35, .06));
+}
 function tingTing(){                                   // chuong bao trung
   const c = amCtx(); if (!c) return; const t = c.currentTime;
   [74,78,81,86].forEach((m, i) => gay(m, t + i * .09, 1.1, .2));
@@ -523,7 +527,7 @@ function openWheel(sl, cu){
       const x = Math.min(1, (now - dec.t) / 1000 / dec.tau);
       A = dec.A0 + dec.D * (1 - Math.pow(1 - x, 3));
       if (x >= 1){ st = "dung"; dangQuay = false; nut.disabled = false; nut.textContent = "Quay!"; ve(); nho();
-        tingTing(); setTimeout(() => result(sl[dec.k], cu[dec.k], batDau), 250); return }
+        tingTing(); setTimeout(() => result(sl[dec.k], cu[dec.k], batDau, veThiep ? thoat : null), 250); return }
     }
     ve(); nho(); raf = requestAnimationFrame(loop);
   };
@@ -532,6 +536,8 @@ function openWheel(sl, cu){
     st = "quay"; dangQuay = true; v = 120; nut.textContent = "Dừng!"; nut.disabled = false;
     last = performance.now(); o = Math.floor(A / seg); raf = requestAnimationFrame(loop);
   };
+  let veThiep = false;
+  const thoat = () => { cancelAnimationFrame(raf); dangQuay = false; ov.remove() };
   const dung = () => {
     if (st !== "quay") return;
     const k = Math.floor(Math.random() * n), jit = (Math.random() - .5) * seg * .7;
@@ -541,10 +547,13 @@ function openWheel(sl, cu){
     st = "ham"; nut.disabled = true; nut.textContent = "Đang dừng…";
   };
   nut.onclick = () => st === "dung" ? batDau() : dung();
-  ov.querySelector("#wBack").onclick = () => { if (st !== "dung") return; cancelAnimationFrame(raf); dangQuay = false; ov.remove() };
+  ov.querySelector("#wBack").onclick = () => {           // dang quay: tu dung, hien ket qua, dong popup la ve thiep
+    if (st === "dung") return thoat();
+    veThiep = true; dung();
+  };
   amCtx();                                             // cho nguoi xem doc o thuong, bam "Quay!" moi quay
 }
-function result(v, cu, again){
+function result(v, cu, again, ve){
   const p = document.createElement("div"); p.className = "pop";
   let big, txt, n = v === 0 ? tien(cu) : 0;
   if (v === 0 && !n){ big = esc(norm(cu) || "Bí mật"); txt = "Chúc mừng! Bạn nhận được: " + big + " — chụp màn hình gửi người tặng để nhận nhé"; confetti() }
@@ -556,7 +565,7 @@ function result(v, cu, again){
   p.innerHTML = `<div class="in"><div style="font-size:40px">${v < 13 ? "🧧" : v === 15 ? "🤗" : v === 13 ? "🎁" : "🍀"}</div><div class="big">${big}</div><p>${txt}</p>
     <div class="row"><button class="btn" data-a="0">Đóng</button><button class="btn main" data-a="1">Quay tiếp</button></div></div>`;
   document.body.appendChild(p);
-  p.onclick = e => { const b = e.target.closest("button"); if (!b) return; p.remove(); if (b.dataset.a === "1") again() };
+  p.onclick = e => { const b = e.target.closest("button"); if (!b) return; p.remove(); if (b.dataset.a === "1") again(); else if (ve) ve() };
 }
 function confetti(){
   const c = document.createElement("canvas"); c.id = "conf"; document.body.appendChild(c);
@@ -614,6 +623,16 @@ function petals(ics){                                  // hoa mai + bieu tuong d
                  {transform: `translate(${p.x - z / 2 + Math.cos(a) * d}px,${p.y - z / 2 + Math.sin(a) * d + 12}px) scale(.2)`, opacity: 0}],
                 {duration: 550 + Math.random() * 250, easing: "cubic-bezier(.2,.7,.3,1)"}).onfinish = () => t.remove();
     }
+    const xu = 'data:image/svg+xml,' + encodeURIComponent(ICONS[6][1].replace("<svg ", '<svg width="64" height="64" '));
+    for (let i = 0; i < 7; i++){                        // tien vang bung len roi roi xuong
+      const c = new Image(); c.src = xu; c.alt = ""; c.className = "tia"; const z = 24 + Math.random() * 10;
+      c.style.width = c.style.height = z + "px"; c.style.borderRadius = "0"; document.body.appendChild(c);
+      const vx = (Math.random() - .5) * 340, vy = -(220 + Math.random() * 180), T = .95 + Math.random() * .4, quay = (Math.random() - .5) * 900;
+      const kf = []; for (let k = 0; k <= 8; k++){ const t = T * k / 8;
+        kf.push({transform: `translate(${p.x - z / 2 + vx * t}px,${p.y - z / 2 + vy * t + 520 * t * t}px) rotateY(${quay * t}deg)`, opacity: k > 6 ? (8 - k) / 2 : 1}) }
+      c.animate(kf, {duration: T * 1000, easing: "linear"}).onfinish = () => c.remove();
+    }
+    leng();
     const vong = document.createElement("div"); vong.className = "tia"; vong.style.cssText += `width:20px;height:20px;border:3px solid #F6C945`;
     document.body.appendChild(vong);
     vong.animate([{transform: `translate(${p.x - 10}px,${p.y - 10}px) scale(.3)`, opacity: 1}, {transform: `translate(${p.x - 10}px,${p.y - 10}px) scale(3.2)`, opacity: 0}],
