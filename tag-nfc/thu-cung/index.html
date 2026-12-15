@@ -112,7 +112,7 @@
       <label>Ảnh đại diện</label>
       <div class="hint" style="margin:-2px 0 8px">Ô đầu tiên tự đổi theo mục "Bé là". Muốn ảnh khác thì dán link ở mục bên dưới.</div>
       <div class="grid" id="fPics"></div>
-      <details id="fRealBox"><summary>Dùng ảnh thật của bé (cần tag NTAG215)</summary>
+      <details id="fRealBox"><summary>Dùng ảnh thật của bé (dán link ảnh)</summary>
         <input id="fPhoto" inputmode="url" placeholder="https://… link ảnh của bé" style="margin-top:8px">
         <div class="hint">Dán link ảnh bắt đầu bằng https. Ảnh lỗi thì trang tự dùng ảnh đã chọn ở trên.</div>
       </details>
@@ -121,7 +121,7 @@
 
       <div class="meter" id="meter"><i></i></div>
       <div class="count" id="count"></div>
-      <div class="hint">Tag NTAG213 chứa được 136 ký tự, NTAG215 khoảng 490. Lời nhắn càng ngắn càng tốt.</div>
+      <div class="hint">Thẻ chứa được tối đa 136 ký tự. Lời nhắn và link ảnh càng ngắn càng tốt.</div>
 
       <div class="row">
         <button class="btn" id="bPrev">Xem trước</button>
@@ -148,7 +148,7 @@
 const KINDS = ["Chó","Mèo","Chó Beagle","Chó Shiba","Chó Husky","Chó Corgi","Chó Pug","Chó đốm","Chó Poodle","Mèo cam","Mèo mun","Mèo trắng","Mèo xiêm","Mèo tam thể","Mèo mướp","Thú cưng"];
 const BASE = location.origin + location.pathname;            // .../tag-nfc/thu-cung/
 const SHORT = "https://ingiday-3dprinting.github.io/p/";      // link ngan ghi vao the, /p/ tu chuyen huong
-const LIMIT = 136, LIMIT2 = 490;                              // NTAG213 / NTAG215
+const LIMIT = 136;                                            // NTAG213
 const PICS = ["","cho-beagle","cho-shiba","cho-husky","cho-corgi","cho-pug","cho-dom","cho-poodle",
   "meo-cam","meo-den","meo-trang","meo-xiem","meo-tam-the","meo-muop","xuong-cho","xuong-ca"]; // KHONG doi thu tu
 const picURL = i => "anh/" + PICS[i] + ".webp";
@@ -220,12 +220,11 @@ function upd(){
   $("meter").querySelector("i").style.width = pct + "%";
   $("meter").classList.toggle("full", n > LIMIT);
   $("count").classList.toggle("err", n > LIMIT);
-  $("count").textContent = n > LIMIT2 ? `${n}/${LIMIT} · Quá ${LIMIT2} ký tự, cả tag NTAG215 cũng không chứa được. Rút gọn giúp nhé`
-    : n > LIMIT ? `${n}/${LIMIT} · Quá dung lượng tag NTAG213 — cần tag NTAG215 (tối đa ~${LIMIT2})` : `${n}/${LIMIT} ký tự (tag NTAG213)`;
+  $("count").textContent = n > LIMIT ? `${n}/${LIMIT} · Dài quá ${n-LIMIT} ký tự, rút gọn lời nhắn hoặc link ảnh giúp nhé` : `Đã dùng ${n}/${LIMIT} ký tự của thẻ`;
 }
 function ok(){
   if(!$("fName").value.trim() || $("fPhone").value.replace(/\D/g,"").length < 9){toast("Điền tên bé và số điện thoại nhé");return false}
-  if(link().length > LIMIT2){toast("Link dài quá, rút gọn lời nhắn hoặc link ảnh nhé");return false}
+  if(link().length > LIMIT){toast("Link dài quá, rút gọn lời nhắn hoặc link ảnh nhé");return false}
   return true;
 }
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
