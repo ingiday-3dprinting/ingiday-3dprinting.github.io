@@ -35,7 +35,9 @@ Ai nhặt được thú cưng chỉ cần chạm điện thoại vào thẻ là 
 
 ## Quyền riêng tư
 
-Thông tin thú cưng **không được lưu trên máy chủ nào**. Toàn bộ dữ liệu nằm trong chính đường link ghi vào tag, trang web chỉ đọc và hiển thị. Muốn đổi thông tin, chủ nuôi tạo link mới và ghi đè lên tag.
+Thông tin chữ của hồ sơ (tên bé, tên chủ, số điện thoại, lời nhắn) **không được lưu trên máy chủ nào**. Toàn bộ nằm trong chính đường link ghi vào tag, trang web chỉ đọc và hiển thị. Muốn đổi thông tin, chủ nuôi tạo link mới và ghi đè lên tag.
+
+Riêng **ảnh thật của bé** (chỉ khi chủ nuôi chọn tải ảnh lên) được lưu trên dịch vụ ảnh [ImgBB](https://imgbb.com), và **ai có link đều xem được ảnh đó**. Tính năng này không bắt buộc, có thể dùng hình có sẵn thay thế.
 
 ---
 
