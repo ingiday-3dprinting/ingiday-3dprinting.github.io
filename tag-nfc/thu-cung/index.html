@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hồ sơ thú cưng – In Gì Đây</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--be:#F9F7DC;--nau:#763C00;--cam:#E08A2E;--trang:#FFFDF4;--chu:#3B2200}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Quicksand,system-ui,sans-serif;background:var(--be);color:var(--chu);min-height:100vh;
+       background-image:radial-gradient(circle at 15% 10%,#fff8 0 120px,transparent 121px),radial-gradient(circle at 90% 85%,#E08A2E22 0 160px,transparent 161px)}
+  .wrap{max-width:440px;margin:0 auto;padding:18px 16px 40px}
+  .brand{display:flex;justify-content:center}
+  .brand span{background:var(--trang);border:2px solid var(--nau);border-top:0;border-radius:0 0 14px 14px;padding:6px 16px;font-weight:700;color:var(--nau);font-size:14px;letter-spacing:.2px}
+  .card{background:var(--trang);border:2.5px solid var(--nau);border-radius:22px;padding:22px 18px;margin-top:18px;position:relative;box-shadow:0 6px 0 #763C0022}
+  .card:before{content:"";position:absolute;inset:7px;border:1.5px dashed #763C0055;border-radius:16px;pointer-events:none}
+  .dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--cam)}
+  h1{margin:0;font-size:30px;text-align:center;color:var(--nau)}
+  .sub{text-align:center;font-weight:600;margin-top:4px;opacity:.85}
+  .paw{width:92px;height:92px;margin:4px auto 10px;border-radius:50%;background:var(--be);border:2.5px solid var(--nau);display:grid;place-items:center}
+  .lost{background:var(--cam);color:#fff;font-weight:700;border-radius:999px;padding:8px 14px;text-align:center;margin:14px auto 4px;width:fit-content;font-size:15px}
+  .note{background:var(--be);border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:600;line-height:1.45}
+  .row{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:17px;
+       border-radius:16px;padding:14px 10px;border:2.5px solid var(--nau);color:var(--nau);background:#fff;cursor:pointer;font-family:inherit}
+  .btn.main{background:var(--nau);color:#fff}
+  .owner{text-align:center;margin-top:12px;font-weight:600}
+  label{display:block;font-weight:700;margin:14px 0 6px;color:var(--nau)}
+  input,select,textarea{width:100%;font:600 16px Quicksand,system-ui,sans-serif;color:var(--chu);padding:11px 12px;border-radius:12px;border:2px solid #763C0066;background:#fff;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--cam)}
+  textarea{resize:none;height:64px}
+  .hint{font-size:13px;opacity:.75;margin-top:4px}
+  .meter{height:10px;border-radius:99px;background:#763C0022;overflow:hidden;margin-top:14px}
+  .meter i{display:block;height:100%;background:var(--cam);width:0;transition:width .2s}
+  .meter.full i{background:#C0392B}
+  .count{font-size:13px;font-weight:700;margin-top:5px;text-align:right}
+  .out{word-break:break-all;background:var(--be);border-radius:12px;padding:10px;font-size:13px;margin-top:10px;font-weight:600}
+  ol{padding-left:20px;line-height:1.6;font-weight:600;margin:8px 0 0}
+  .foot{text-align:center;font-size:13px;margin-top:22px;opacity:.8}
+  .foot a{color:var(--nau);font-weight:700}
+  .hide{display:none}
+  .ownerbar{background:var(--nau);color:#fff;border-radius:18px;padding:14px;margin-top:16px}
+  .ownerbar b{display:block;font-size:15px;margin-bottom:4px}
+  .ownerbar p{margin:0 0 10px;font-size:13px;font-weight:600;opacity:.9}
+  .ownerbar .row{margin-top:0}
+  .ownerbar .btn{border-color:#fff;font-size:16px;padding:12px 8px}
+  .ownerbar .btn.main{background:var(--cam);border-color:var(--cam)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--nau);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;opacity:0;transition:.3s}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span>In Gì Đây · 3D Printing</span></div>
+
+  <!-- ===== XEM HO SO (khi chạm thẻ) ===== -->
+  <section id="view" class="hide">
+    <div class="card">
+      <span class="dot" style="left:-5px;top:-5px"></span><span class="dot" style="right:-5px;top:-5px"></span>
+      <span class="dot" style="left:-5px;bottom:-5px"></span><span class="dot" style="right:-5px;bottom:-5px"></span>
+      <div class="paw" id="vIcon"></div>
+      <h1 id="vName"></h1>
+      <div class="sub" id="vKind"></div>
+      <div class="lost">Mình có thể đang bị lạc!</div>
+      <div class="note" id="vNote"></div>
+      <div class="owner" id="vOwner"></div>
+      <div class="row">
+        <a class="btn main" id="vCall"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Gọi chủ</a>
+        <a class="btn" id="vZalo">Nhắn Zalo</a>
+      </div>
+      <div class="row"><a class="btn" id="vSms">Nhắn tin SMS</a></div>
+    </div>
+    <div class="ownerbar hide" id="ownerBar">
+      <b>Bản xem trước hồ sơ</b>
+      <p>Ưng rồi thì chép link, mở NFC Tools › Ghi › Thêm bản ghi › URL / URI › dán › Ghi.</p>
+      <div class="row">
+        <button class="btn" id="bEdit">Sửa lại</button>
+        <button class="btn main" id="bCopy2">Chép link</button>
+      </div>
+    </div>
+    <div class="foot">Thẻ NFC thú cưng in 3D bởi <a href="https://facebook.com/ingiday">In Gì Đây</a> · <a href="./">Tạo hồ sơ cho bé nhà bạn</a></div>
+  </section>
+
+  <!-- ===== TAO HO SO ===== -->
+  <section id="make" class="hide">
+    <div class="card">
+      <span class="dot" style="left:-5px;top:-5px"></span><span class="dot" style="right:-5px;top:-5px"></span>
+      <span class="dot" style="left:-5px;bottom:-5px"></span><span class="dot" style="right:-5px;bottom:-5px"></span>
+      <h1 style="font-size:24px">Tạo hồ sơ cho bé</h1>
+      <div class="sub">Điền xong, chép link rồi ghi vào thẻ bằng app NFC Tools</div>
+
+      <label for="fName">Tên bé *</label>
+      <input id="fName" maxlength="20" placeholder="VD: Bò">
+      <label for="fKind">Bé là</label>
+      <select id="fKind"></select>
+      <label for="fPhone">Số điện thoại của chủ *</label>
+      <input id="fPhone" inputmode="tel" maxlength="12" placeholder="VD: 0359190800">
+      <label for="fOwner">Tên chủ</label>
+      <input id="fOwner" maxlength="16" placeholder="VD: Hiếu">
+      <label for="fNote">Lời nhắn cho người tìm thấy bé</label>
+      <textarea id="fNote" maxlength="60" placeholder="VD: Bé hiền, sợ tiếng xe. Có thưởng!"></textarea>
+
+      <div class="meter" id="meter"><i></i></div>
+      <div class="count" id="count"></div>
+      <div class="hint">Thẻ NFC chỉ chứa được khoảng 136 ký tự, nên lời nhắn càng ngắn càng tốt.</div>
+
+      <div class="row">
+        <button class="btn" id="bPrev">Xem trước</button>
+        <button class="btn main" id="bCopy">Chép link</button>
+      </div>
+      <div class="out hide" id="out"></div>
+    </div>
+
+    <div class="card">
+      <h1 style="font-size:20px">Ghi vào thẻ (app NFC Tools)</h1>
+      <ol>
+        <li>Mở NFC Tools → tab <b>Ghi</b> → <b>Thêm bản ghi</b></li>
+        <li>Chọn <b>URL / URI</b> → dán link vừa chép → ✓</li>
+        <li>Bấm <b>Ghi</b> → áp điện thoại vào giữa mặt trước thẻ</li>
+        <li>Nên vào <b>Khác → Đặt mật khẩu</b> để người lạ không ghi đè. Đừng chọn <b>Khóa</b> (khóa vĩnh viễn, không sửa lại được)</li>
+      </ol>
+    </div>
+    <div class="foot">Sản phẩm của <a href="https://facebook.com/ingiday">In Gì Đây – 3D Printing</a></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KINDS = ["Chó","Mèo","Chó Beagle","Chó Shiba","Chó Husky","Chó Corgi","Chó Pug","Chó đốm","Chó Poodle","Mèo cam","Mèo mun","Mèo trắng","Mèo xiêm","Mèo tam thể","Mèo mướp","Thú cưng"];
+const BASE = location.origin + location.pathname;            // .../tag-nfc/thu-cung/
+const SHORT = "https://ingiday-3dprinting.github.io/p/";      // link ngan ghi vao the, /p/ tu chuyen huong
+const HOST_LEN = SHORT.length - 8 + 1;                        // NFC luu "https://" bang 1 byte
+const LIMIT = 136;                                            // NTAG213: 144 B - TLV/header NDEF
+const $ = id => document.getElementById(id);
+
+function enc(s){const b=new TextEncoder().encode(s);let t="";b.forEach(c=>t+=String.fromCharCode(c));return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");const t=atob(s);return new TextDecoder().decode(Uint8Array.from(t,c=>c.charCodeAt(0)))}
+const clean = s => (s||"").replace(/\|/g,"/").trim();
+function pack(){
+  const phone = $("fPhone").value.replace(/[^\d+]/g,"");
+  return enc([clean($("fName").value), $("fKind").value, phone, clean($("fOwner").value), clean($("fNote").value)].join("|"));
+}
+function link(){return SHORT + "#" + pack()}
+
+function pawSVG(cat){
+  return cat
+   ? '<svg width="58" height="58" viewBox="0 0 64 64" fill="#763C00"><path d="M12 10l10 12h20l10-12v26a20 20 0 0 1-40 0z"/><circle cx="25" cy="34" r="3" fill="#F9F7DC"/><circle cx="39" cy="34" r="3" fill="#F9F7DC"/><path d="M29 42h6l-3 3z" fill="#E08A2E"/></svg>'
+   : '<svg width="58" height="58" viewBox="0 0 64 64" fill="#763C00"><ellipse cx="32" cy="42" rx="13" ry="11"/><circle cx="15" cy="27" r="6"/><circle cx="25" cy="16" r="6.5"/><circle cx="39" cy="16" r="6.5"/><circle cx="49" cy="27" r="6"/></svg>';
+}
+
+function showView(h){
+  let f;
+  try{f=dec(h).split("|")}catch(e){return showMake()}
+  const [name,k,phone,owner,note]=f, kind=KINDS[+k]||"Thú cưng";
+  document.title = (name||"Bé") + " – hồ sơ thú cưng";
+  $("vName").textContent = name || "Bé nhà mình";
+  $("vKind").textContent = kind;
+  $("vIcon").innerHTML = pawSVG(kind.startsWith("Mèo"));
+  $("vNote").textContent = note || "Bạn tìm thấy mình à? Gọi giúp chủ mình với nhé, cảm ơn bạn nhiều!";
+  $("vOwner").textContent = owner ? ("Chủ của mình: " + owner + (phone ? " · " + phone : "")) : (phone || "");
+  const p = phone.replace(/^\+84/,"0");
+  $("vCall").href = "tel:" + phone;
+  $("vZalo").href = "https://zalo.me/" + p;
+  $("vSms").href = "sms:" + phone + (/iPhone|iPad/.test(navigator.userAgent)?"&":"?") + "body=" + encodeURIComponent("Chào bạn, mình đang giữ bé " + (name||"") + " nhà bạn!");
+  $("view").classList.remove("hide"); $("make").classList.add("hide");
+  if (Q.has("xt")) {                                   // chi hien khi chu mo "Xem truoc"
+    $("ownerBar").classList.remove("hide");
+    $("bCopy2").onclick = () => copyLink(SHORT + "#" + h);
+    $("bEdit").onclick = () => { location.href = BASE + "?sua=1#" + h };
+  }
+}
+async function copyLink(l){
+  try{ await navigator.clipboard.writeText(l); toast("Đã chép link! Dán vào NFC Tools nhé") }
+  catch(e){ prompt("Giữ để chép link này:", l) }
+}
+
+function upd(){
+  const n = HOST_LEN + pack().length, pct = Math.min(100, n/LIMIT*100);
+  $("meter").querySelector("i").style.width = pct + "%";
+  $("meter").classList.toggle("full", n > LIMIT);
+  $("count").textContent = n > LIMIT ? `Dài quá ${n-LIMIT} ký tự, rút gọn lời nhắn giúp nhé` : `Đã dùng ${n}/${LIMIT} ký tự của thẻ`;
+}
+function ok(){
+  if(!$("fName").value.trim() || $("fPhone").value.replace(/\D/g,"").length < 9){toast("Điền tên bé và số điện thoại nhé");return false}
+  if(HOST_LEN + pack().length > LIMIT){toast("Link dài quá, rút gọn lời nhắn nhé");return false}
+  return true;
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
+function showMake(){
+  $("fKind").innerHTML = KINDS.map((k,i)=>`<option value="${i}">${k}</option>`).join("");
+  if (h) { try { const [n,k,ph,o,no] = dec(h).split("|"); $("fName").value=n||""; $("fKind").value=k||0; $("fPhone").value=ph||""; $("fOwner").value=o||""; $("fNote").value=no||"" } catch(e){} }
+  ["fName","fKind","fPhone","fOwner","fNote"].forEach(id=>$(id).addEventListener("input",upd)); upd();
+  $("bPrev").onclick = ()=>{ if(ok()) location.href = BASE + "?xt=1#" + pack() };
+  $("bCopy").onclick = async ()=>{
+    if(!ok()) return;
+    const l = link(); $("out").textContent = l; $("out").classList.remove("hide");
+    copyLink(l);
+  };
+  $("make").classList.remove("hide"); $("view").classList.add("hide");
+}
+const Q = new URLSearchParams(location.search);
+const h = location.hash.slice(1);
+(h && !Q.has("sua")) ? showView(h) : showMake();
+addEventListener("hashchange",()=>location.reload());
+</script>
+</body>
+</html>
