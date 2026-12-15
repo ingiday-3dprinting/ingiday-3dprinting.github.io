@@ -119,7 +119,7 @@
   .ownerbar{width:min(92vw,420px);background:#fffe;border:2.5px solid var(--do);border-radius:18px;padding:12px;margin-top:12px}
   .ownerbar b{display:block;color:var(--do)}
   .ownerbar p{margin:2px 0 0;font-size:13px;font-weight:600}
-  .petal{position:fixed;left:0;top:0;z-index:20;padding:9px;touch-action:none;cursor:grab;will-change:transform;-webkit-tap-highlight-color:transparent}
+  .petal{position:fixed;left:0;top:0;z-index:20;padding:9px;box-sizing:content-box;touch-action:none;cursor:grab;will-change:transform;-webkit-tap-highlight-color:transparent}
   .petal img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
   .petal.cam{cursor:grabbing;z-index:22;filter:drop-shadow(0 4px 6px #0005)}
   .tia{position:fixed;left:0;top:0;z-index:21;border-radius:50%;pointer-events:none}
@@ -572,14 +572,14 @@ function confetti(){
 }
 function petals(ics){                                  // hoa mai + bieu tuong da chon roi lien tuc; cham = no, giu = keo tha
   const codes = [1, ...new Set((ics || []).map(q => q[0]).filter(c => c !== 1))];
-  const src = codes.map(c => 'data:image/svg+xml,' + encodeURIComponent(ICONS[c][1].replace("<svg ", '<svg width="32" height="32" ')));
+  const src = codes.map(c => 'data:image/svg+xml,' + encodeURIComponent(ICONS[c][1].replace("<svg ", '<svg width="64" height="64" ')));
   const it = n => src[n % 2 === 0 || src.length === 1 ? 0 : 1 + Math.floor(Math.random() * (src.length - 1))];
   const L = []; let n = 0, last = performance.now();
   const ve = p => { p.el.style.transform = `translate(${p.x - p.w / 2 - 9}px,${p.y - p.w / 2 - 9}px) rotate(${p.r}deg)` };
   const bo = p => { p.el.remove(); const k = L.indexOf(p); if (k >= 0) L.splice(k, 1) };
   const one = y0 => {
     if (document.hidden || L.length > 26) return;
-    const k = it(n++), hoa = k === src[0], w = hoa ? 16 + Math.random() * 12 : 24 + Math.random() * 12;
+    const k = it(n++), hoa = k === src[0], w = hoa ? 28 + Math.random() * 10 : 40 + Math.random() * 12;
     const el = document.createElement("div"); el.className = "petal"; el.innerHTML = `<img alt="" src="${k}">`;
     el.style.width = el.style.height = w + "px";
     const p = {el, w, hoa, x: Math.random() * innerWidth, y: y0, vx: (Math.random() - .5) * 30, vy: 55 + Math.random() * 45,
