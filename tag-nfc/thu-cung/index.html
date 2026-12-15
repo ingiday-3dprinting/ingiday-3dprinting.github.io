@@ -40,7 +40,7 @@
   ol{padding-left:20px;line-height:1.6;font-weight:600;margin:8px 0 0}
   .foot{text-align:center;font-size:13px;margin-top:22px;opacity:.8}
   .foot a{color:var(--nau);font-weight:700}
-  .hide{display:none}
+  .hide{display:none!important}
   .ownerbar{background:var(--nau);color:#fff;border-radius:18px;padding:14px;margin-top:16px}
   .ownerbar b{display:block;font-size:15px;margin-bottom:4px}
   .ownerbar p{margin:0 0 10px;font-size:13px;font-weight:600;opacity:.9}
@@ -50,8 +50,24 @@
   .paw{overflow:hidden}
   .paw img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
   .msglbl{display:block;font-size:12.5px;font-weight:700;color:var(--cam);margin-bottom:4px;letter-spacing:.2px}
-  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:4px}
-  .grid button{aspect-ratio:1;border-radius:50%;border:2.5px solid #763C0033;background:var(--be);padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+  .grid{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:9px;margin-top:4px}
+  .grid button{aspect-ratio:1;border-radius:50%;border:2.5px solid #C9A57B;background:#EFE6C8;padding:0;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+  .up{display:flex;align-items:center;gap:14px;margin-top:10px}
+  .ring{position:relative;flex:none;width:96px;height:96px}
+  .clip{position:absolute;inset:0;border-radius:50%;border:3px solid var(--nau);background:#EFE6C8;overflow:hidden;display:grid;place-items:center}
+  .clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .clip .ph{font-size:30px;opacity:.55}
+  .ov{position:absolute;inset:0;background:#FFFDF4b3;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:700;color:var(--nau)}
+  .spin{width:22px;height:22px;border-radius:50%;border:3px solid #763C0033;border-top-color:var(--nau);animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .okb{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#2E9E5B;color:#fff;border:2.5px solid #fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+  .upr{flex:1;min-width:0}
+  .upr .btn{width:100%;font-size:15px;padding:11px 8px}
+  .upst{font-size:13px;font-weight:700;margin-top:6px;opacity:.8}
+  .upst.ok{color:#2E9E5B;opacity:1}
+  .upst.err{color:#C0392B;opacity:1}
+  .upst.busy{color:var(--nau);opacity:1}
+  .retry{margin-top:6px;font:700 14px Quicksand,system-ui,sans-serif;color:#C0392B;background:#fff;border:2px solid #C0392B;border-radius:10px;padding:6px 14px;cursor:pointer}
   .grid button img{width:100%;height:100%;object-fit:cover}
   .grid button svg{width:60%;height:60%}
   .grid button.on{border:3.5px solid var(--cam);box-shadow:0 0 0 2px #E08A2E55}
@@ -114,11 +130,21 @@
       <div class="grid" id="fPics"></div>
       <details id="fRealBox"><summary>Dùng ảnh thật của bé</summary>
         <input type="file" id="fFile" accept="image/*" class="hide">
-        <button type="button" class="btn" id="bPick" style="width:100%;margin-top:10px">📷 Chọn ảnh của bé</button>
+        <div class="up">
+          <div class="ring">
+            <div class="clip"><span class="ph" id="upPh">📷</span><img alt="" id="upImg" class="hide">
+              <div class="ov hide" id="upOv"><i class="spin"></i>Đang tải…</div></div>
+            <div class="okb hide" id="upOk">✓</div>
+          </div>
+          <div class="upr">
+            <button type="button" class="btn" id="bPick">📷 Chọn ảnh của bé</button>
+            <div class="upst" id="upMsg"></div>
+            <button type="button" class="retry hide" id="bRetry">Thử lại</button>
+          </div>
+        </div>
         <div class="hint" style="font-size:12px">Ảnh sẽ được tải lên ImgBB và xem được qua link. Không bắt buộc — có thể dùng hình có sẵn.</div>
-        <div class="hint" id="upMsg">Ảnh sẽ được cắt vuông, nén nhỏ và tải lên, link tự điền vào ô dưới.</div>
         <input id="fPhoto" inputmode="url" placeholder="https://… link ảnh của bé" style="margin-top:8px">
-        <div class="hint">Hoặc dán link ảnh (https). Muốn bỏ ảnh thật thì bấm 1 trong 5 hình ở trên.</div>
+        <div class="hint">Hoặc dán link ảnh (https). Muốn bỏ ảnh thật thì bấm 1 hình có sẵn ở trên.</div>
       </details>
       <label for="fNote">Lời nhắn cho người tìm thấy bé</label>
       <textarea id="fNote" maxlength="60" placeholder="VD: Bé hiền, sợ tiếng xe. Có thưởng!"></textarea>
@@ -233,51 +259,110 @@ function ok(){
   if(link().length > LIMIT){toast("Link dài quá, rút gọn lời nhắn hoặc link ảnh nhé");return false}
   return true;
 }
-// Cat vuong giua anh, thu ve 400x400 JPEG roi tai len ImgBB (ten "a" cho link ngan)
-async function upload(file){
-  const msg = t => $("upMsg").textContent = t;
-  $("bPick").disabled = true; msg("Đang xử lý ảnh…");
+// ===== Khung tron xem truoc anh that =====
+const UPHINT = "Ảnh sẽ được cắt vuông, nén nhỏ và tải lên, link tự điền vào ô dưới.";
+let tok = 0, retryFn = null, blobURL = "", okURL = "";   // okURL = link anh that da mo duoc
+function setState(s, t){                              // s: "" | busy | ok | err
+  $("upOv").classList.toggle("hide", s !== "busy");
+  $("upOk").classList.toggle("hide", s !== "ok");
+  $("upMsg").textContent = t; $("upMsg").className = "upst " + s;
+  $("bRetry").classList.toggle("hide", s !== "err" || !retryFn);
+  $("bPick").disabled = s === "busy";
+}
+function showImg(src){ $("upImg").src = src; $("upImg").classList.remove("hide"); $("upPh").classList.add("hide") }
+function noImg(){ $("upImg").removeAttribute("src"); $("upImg").classList.add("hide"); $("upPh").classList.remove("hide") }
+function setPhoto(v){ $("fPhoto").value = v; drawPics(); upd() }   // doi o link ma khong goi lai loadURL
+// Mo link anh (dan vao o hoac tu "Sua lai") va hien trong khung tron
+function loadURL(u, okText){
+  const my = ++tok;
+  if (!u) { retryFn = null; noImg(); setState("", UPHINT); return }
+  retryFn = () => loadURL(u, okText);
+  if (!/^https:\/\//.test(u)) { noImg(); setState("err", "Link ảnh phải bắt đầu bằng https://"); return }
+  setState("busy", "Đang mở ảnh…");
+  const im = new Image();
+  im.onload = () => { if (my === tok) { okURL = u; showImg(u); drawPics(); setState("ok", okText || "Đã nhận ảnh ✓") } };
+  im.onerror = () => { if (my === tok) { okURL = ""; noImg(); drawPics(); setState("err", "Không mở được ảnh này") } };
+  im.src = u;
+}
+// Cat vuong giua anh, thu ve 400x400 JPEG, hien ngay trong khung tron roi tai len
+async function pickFile(file){
+  const my = ++tok;
   try {
     const bmp = await createImageBitmap(file);
     const s = Math.min(bmp.width, bmp.height), N = Math.min(400, s), c = document.createElement("canvas");
     c.width = c.height = N;
     c.getContext("2d").drawImage(bmp, (bmp.width-s)/2, (bmp.height-s)/2, s, s, 0, 0, N, N);
     const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
-    msg("Đang tải ảnh lên…");
+    if (my !== tok) return;
+    if (blobURL) URL.revokeObjectURL(blobURL);
+    blobURL = URL.createObjectURL(blob); showImg(blobURL);
+    setPhoto("");                                     // anh cu bo ra cho toi khi tai xong anh moi
+    upload(blob);
+  } catch(e) { if (my === tok) { retryFn = null; setState("err", "Không đọc được ảnh này, chọn ảnh khác nhé") } }
+}
+async function upload(blob){
+  const my = ++tok; retryFn = () => upload(blob);
+  setState("busy", "Đang tải ảnh lên…");
+  try {
     let res;
     try { res = await fetch(UPLOAD, {method:"POST", headers:{"Content-Type":"image/jpeg"}, body:blob}) }
     catch(e) { throw new Error("Mạng đang lỗi, kiểm tra kết nối rồi thử lại nhé") }
     if (res.status === 429) throw new Error("Bạn tải ảnh hơi nhiều, thử lại sau ít phút");
     const r = await res.json().catch(()=>({}));
     if (!res.ok || !r.id) throw new Error("Tải ảnh không được, thử lại hoặc dùng hình có sẵn nhé");
-    $("fPhoto").value = IBB + r.id; $("fPhoto").dispatchEvent(new Event("input"));
-    msg("Đã tải ảnh lên ✓"); toast("Đã thêm ảnh của bé");
-  } catch(e) { msg(e.message && /[à-ỹ]/i.test(e.message) ? e.message : "Tải ảnh không được, thử lại hoặc dùng hình có sẵn nhé") }
-  $("bPick").disabled = false;
+    if (my !== tok) return;
+    okURL = IBB + r.id; setPhoto(okURL); setState("ok", "Đã tải lên"); toast("Đã thêm ảnh của bé");
+  } catch(e) {
+    if (my === tok) setState("err", e.message && /[à-ỹ]/i.test(e.message) ? e.message : "Tải ảnh không được, thử lại hoặc dùng hình có sẵn nhé");
+  }
+}
+// ===== Hang anh dai dien =====
+const NAMES = {"":"Theo giống đã chọn","0":"Chân chó","16":"Chân mèo","14":"Xương chó","15":"Xương cá"};
+const resolve = (c, k) => { k = +k; return c !== "" ? c : (k >= 2 && k <= 14) ? String(k-1) : (k === 1 ? "16" : "0") };
+function drawPics(){
+  const k = $("fKind").value, ph = $("fPhoto").value.trim(), real = !!ph && ph === okURL;
+  const base = resolve("", k), cur = resolve(pic, k);
+  const list = ICONS.filter((c, i) => i === 0 || c !== base);     // bo o trung voi o "theo giong"
+  const box = $("fPics"); box.innerHTML = "";
+  if (real) {                                         // anh that dang dung = o dau tien, chon san
+    const b = document.createElement("button"); b.type = "button"; b.className = "on"; b.dataset.c = "*";
+    b.setAttribute("aria-label", "Ảnh thật của bé");
+    const im = new Image(); im.alt = ""; im.src = ph; b.appendChild(im); box.appendChild(b);
+  }
+  list.forEach(c => {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.c = c;
+    b.setAttribute("aria-label", NAMES[c]); b.innerHTML = avatar(c, k);
+    if (!real && resolve(c, k) === cur) b.classList.add("on");
+    box.appendChild(b);
+  });
+  box.style.setProperty("--n", Math.max(5, box.children.length));
 }
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
 function showMake(){
   $("fKind").innerHTML = KINDS.map((k,i)=>`<option value="${i}">${k}</option>`).join("");
-  const NAMES = ["Theo giống đã chọn","Chân chó","Chân mèo","Xương chó","Xương cá"];
-  $("fPics").innerHTML = ICONS.map((c,i)=>`<button type="button" aria-label="${NAMES[i]}"></button>`).join("");
-  const drawPics = () => [...$("fPics").children].forEach((b,i)=>{ b.innerHTML = avatar(ICONS[i], $("fKind").value); b.classList.toggle("on", ICONS[i]===pic && !$("fPhoto").value.trim()) });
   const setPic = c => { pic = c; drawPics(); upd() };
-  // Bam 1 trong 5 o = bo anh that dang dung (anh that luon uu tien hon o chon)
-  [...$("fPics").children].forEach((b,i)=>b.onclick=()=>{
-    if ($("fPhoto").value.trim()) { $("fPhoto").value = ""; $("upMsg").textContent = "Đã bỏ ảnh thật, dùng hình có sẵn."; }
-    setPic(ICONS[i]);
-  });
-  $("fPhoto").addEventListener("input", drawPics);
+  // Bam o hinh co san = bo anh that dang dung (anh that luon uu tien hon o chon)
+  $("fPics").onclick = e => {
+    const b = e.target.closest("button"); if (!b || b.dataset.c === "*") return;
+    if ($("fPhoto").value.trim() || $("upImg").getAttribute("src")) {
+      ++tok; retryFn = null; $("fPhoto").value = ""; noImg(); setState("", "Đã bỏ ảnh thật, dùng hình có sẵn.");
+    }
+    setPic(b.dataset.c);
+  };
+  let pt;                                             // dan link: doi go xong 0.6 s roi moi mo anh
+  $("fPhoto").addEventListener("input", () => { drawPics(); clearTimeout(pt); pt = setTimeout(() => loadURL($("fPhoto").value.trim()), 600) });
   $("fKind").addEventListener("input", drawPics);
+  setState("", UPHINT);
   if (h) { try {
     const [n,k,ph,o,no,pi,ln,photo] = dec(h).split("|");
     $("fName").value=n||""; $("fKind").value=k||0; $("fPhone").value=ph||""; $("fOwner").value=o||""; $("fNote").value=no||"";
     pic = ICONS.includes(pi||"") ? (pi||"") : "";
-    if (photo) { $("fPhoto").value = unPhoto(photo); $("fRealBox").open = true }
+    if (photo) { $("fPhoto").value = unPhoto(photo); $("fRealBox").open = true; loadURL($("fPhoto").value, "Đang dùng ảnh này") }
   } catch(e){} }
   setPic(pic);
   $("bPick").onclick = () => $("fFile").click();
-  $("fFile").onchange = () => { const f = $("fFile").files[0]; if (f) upload(f); $("fFile").value = "" };
+  $("bRetry").onclick = () => retryFn && retryFn();
+  $("fFile").onchange = () => { const f = $("fFile").files[0]; if (f) pickFile(f); $("fFile").value = "" };
   ["fName","fKind","fPhone","fOwner","fNote","fPhoto"].forEach(id=>$(id).addEventListener("input",upd)); upd();
   $("bPrev").onclick = ()=>{ if(ok()) location.href = BASE + "?xt=1#" + pack() };
   $("bCopy").onclick = async ()=>{
