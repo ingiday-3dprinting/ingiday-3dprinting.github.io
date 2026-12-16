@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hồ sơ thú cưng – In Gì Đây</title>
+<title>Pet profile · Hồ sơ thú cưng – In Gì Đây</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -90,23 +90,23 @@
       <div class="paw" id="vIcon"></div>
       <h1 id="vName"></h1>
       <div class="sub" id="vKind"></div>
-      <div class="note"><span class="msglbl hide" id="vNoteLbl">Lời nhắn cho người tìm thấy bé:</span><span id="vNote"></span></div>
+      <div class="note"><span class="msglbl hide" id="vNoteLbl" data-t="noteLbl"></span><span id="vNote"></span></div>
       <div class="owner" id="vOwner"></div>
       <div class="row">
-        <a class="btn main" id="vCall"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Gọi chủ</a>
-        <a class="btn" id="vZalo">Nhắn Zalo</a>
+        <a class="btn main" id="vCall"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span data-t="call"></span></a>
+        <a class="btn" id="vZalo" data-t="zalo"></a><a class="btn hide" id="vWa">WhatsApp</a>
       </div>
-      <div class="row"><a class="btn" id="vSms">Nhắn tin SMS</a></div>
+      <div class="row"><a class="btn" id="vSms" data-t="sms"></a></div>
     </div>
     <div class="ownerbar hide" id="ownerBar">
-      <b>Bản xem trước hồ sơ</b>
-      <p>Ưng rồi thì chép link, mở NFC Tools › Ghi › Thêm bản ghi › URL / URI › dán › Ghi.</p>
+      <b data-t="prevTitle"></b>
+      <p data-t="prevHelp"></p>
       <div class="row">
-        <button class="btn" id="bEdit">Sửa lại</button>
-        <button class="btn main" id="bCopy2">Chép link</button>
+        <button class="btn" id="bEdit" data-t="edit"></button>
+        <button class="btn main" id="bCopy2" data-t="copy"></button>
       </div>
     </div>
-    <div class="foot">Thẻ NFC thú cưng in 3D bởi <a href="https://facebook.com/ingiday">In Gì Đây</a> · <a href="./">Tạo hồ sơ cho bé nhà bạn</a></div>
+    <div class="foot"><span data-t="footView"></span> <a href="https://facebook.com/ingiday">In Gì Đây</a> · <a href="./" data-t="makeOwn"></a></div>
   </section>
 
   <!-- ===== TAO HO SO ===== -->
@@ -114,68 +114,125 @@
     <div class="card">
       <span class="dot" style="left:-5px;top:-5px"></span><span class="dot" style="right:-5px;top:-5px"></span>
       <span class="dot" style="left:-5px;bottom:-5px"></span><span class="dot" style="right:-5px;bottom:-5px"></span>
-      <h1 style="font-size:24px">Tạo hồ sơ cho bé</h1>
-      <div class="sub">Điền xong, chép link rồi ghi vào thẻ bằng app NFC Tools</div>
+      <h1 style="font-size:24px" data-t="makeTitle"></h1>
+      <div class="sub" data-t="makeSub"></div>
 
-      <label for="fName">Tên bé *</label>
-      <input id="fName" maxlength="20" placeholder="VD: Bò">
-      <label for="fKind">Bé là</label>
+      <label for="fName" data-t="lName"></label>
+      <input id="fName" maxlength="20" data-p="pName">
+      <label for="fKind" data-t="lKind"></label>
       <select id="fKind"></select>
-      <label for="fPhone">Số điện thoại của chủ *</label>
-      <input id="fPhone" inputmode="tel" maxlength="12" placeholder="VD: 0359190800">
-      <label for="fOwner">Tên chủ</label>
-      <input id="fOwner" maxlength="16" placeholder="VD: Hiếu">
-      <label>Ảnh đại diện</label>
-      <div class="hint" style="margin:-2px 0 8px">Ô đầu tiên tự đổi theo mục "Bé là". Muốn dùng ảnh thật của bé thì mở mục bên dưới.</div>
+      <label for="fPhone" data-t="lPhone"></label>
+      <input id="fPhone" inputmode="tel" maxlength="16" data-p="pPhone"><div class="hint" id="hPhone" data-t="hPhone"></div>
+      <label for="fOwner" data-t="lOwner"></label>
+      <input id="fOwner" maxlength="16" data-p="pOwner">
+      <label data-t="lPic"></label>
+      <div class="hint" style="margin:-2px 0 8px" data-t="hPic"></div>
       <div class="grid" id="fPics"></div>
-      <details id="fRealBox"><summary>Dùng ảnh thật của bé</summary>
+      <details id="fRealBox"><summary data-t="realSum"></summary>
         <input type="file" id="fFile" accept="image/*" class="hide">
         <div class="up">
           <div class="ring">
             <div class="clip"><span class="ph" id="upPh">📷</span><img alt="" id="upImg" class="hide">
-              <div class="ov hide" id="upOv"><i class="spin"></i>Đang tải…</div></div>
+              <div class="ov hide" id="upOv"><i class="spin"></i><span data-t="loading"></span></div></div>
             <div class="okb hide" id="upOk">✓</div>
           </div>
           <div class="upr">
-            <button type="button" class="btn" id="bPick">📷 Chọn ảnh của bé</button>
+            <button type="button" class="btn" id="bPick" data-t="pick"></button>
             <div class="upst" id="upMsg"></div>
-            <button type="button" class="retry hide" id="bRetry">Thử lại</button>
+            <button type="button" class="retry hide" id="bRetry" data-t="retry"></button>
           </div>
         </div>
-        <div class="hint" style="font-size:12px">Ảnh sẽ được tải lên ImgBB và xem được qua link. Không bắt buộc — có thể dùng hình có sẵn.</div>
-        <input id="fPhoto" inputmode="url" placeholder="https://… link ảnh của bé" style="margin-top:8px">
-        <div class="hint">Hoặc dán link ảnh (https). Muốn bỏ ảnh thật thì bấm 1 hình có sẵn ở trên.</div>
+        <div class="hint" style="font-size:12px" data-t="hImgbb"></div>
+        <input id="fPhoto" inputmode="url" data-p="pPhoto" style="margin-top:8px">
+        <div class="hint" data-t="hPhotoLink"></div>
       </details>
-      <label for="fNote">Lời nhắn cho người tìm thấy bé</label>
-      <textarea id="fNote" maxlength="60" placeholder="VD: Bé hiền, sợ tiếng xe. Có thưởng!"></textarea>
+      <label for="fNote" data-t="lNote"></label>
+      <textarea id="fNote" maxlength="60" data-p="pNote"></textarea>
 
       <div class="meter" id="meter"><i></i></div>
       <div class="count" id="count"></div>
-      <div class="hint">Thẻ chứa được tối đa 136 ký tự. Lời nhắn và link ảnh càng ngắn càng tốt.</div>
+      <div class="hint" data-t="hLimit"></div>
 
       <div class="row">
-        <button class="btn" id="bPrev">Xem trước</button>
-        <button class="btn main" id="bCopy">Chép link</button>
+        <button class="btn" id="bPrev" data-t="preview"></button>
+        <button class="btn main" id="bCopy" data-t="copy"></button>
       </div>
       <div class="out hide" id="out"></div>
     </div>
 
     <div class="card">
-      <h1 style="font-size:20px">Ghi vào thẻ (app NFC Tools)</h1>
-      <ol>
-        <li>Mở NFC Tools → tab <b>Ghi</b> → <b>Thêm bản ghi</b></li>
-        <li>Chọn <b>URL / URI</b> → dán link vừa chép → ✓</li>
-        <li>Bấm <b>Ghi</b> → áp điện thoại vào giữa mặt trước thẻ</li>
-        <li>Nên vào <b>Khác → Đặt mật khẩu</b> để người lạ không ghi đè. Đừng chọn <b>Khóa</b> (khóa vĩnh viễn, không sửa lại được)</li>
-      </ol>
+      <h1 style="font-size:20px" data-t="writeTitle"></h1>
+      <ol data-h="steps"></ol>
     </div>
-    <div class="foot">Sản phẩm của <a href="https://facebook.com/ingiday">In Gì Đây – 3D Printing</a></div>
+    <div class="foot"><span data-t="footMake"></span> <a href="https://facebook.com/ingiday">In Gì Đây – 3D Printing</a></div>
   </section>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-const KINDS = ["Chó","Mèo","Chó Beagle","Chó Shiba","Chó Husky","Chó Corgi","Chó Pug","Chó đốm","Chó Poodle","Mèo cam","Mèo mun","Mèo trắng","Mèo xiêm","Mèo tam thể","Mèo mướp","Thú cưng"];
+// Thu tu KINDS khong duoc doi: link tren the luu chi so (index) cua loai.
+const KINDS_VI = ["Chó","Mèo","Chó Beagle","Chó Shiba","Chó Husky","Chó Corgi","Chó Pug","Chó đốm","Chó Poodle","Mèo cam","Mèo mun","Mèo trắng","Mèo xiêm","Mèo tam thể","Mèo mướp","Thú cưng"];
+const KINDS_EN = ["Dog","Cat","Beagle","Shiba Inu","Husky","Corgi","Pug","Dalmatian","Poodle","Orange cat","Black cat","White cat","Siamese cat","Calico cat","Tabby cat","Pet"];
+// Ngon ngu theo may nguoi mo trang (vi = tieng Viet, con lai = tieng Anh); them ?lang=vi hoac ?lang=en de thu
+const LANG = (q => q === "vi" || q === "en" ? q : ((navigator.language || "vi").toLowerCase().startsWith("vi") ? "vi" : "en"))(new URLSearchParams(location.search).get("lang"));
+const KINDS = LANG === "vi" ? KINDS_VI : KINDS_EN;
+const T = {
+ vi:{noteLbl:"Lời nhắn cho người tìm thấy bé:",call:"Gọi chủ",zalo:"Nhắn Zalo",sms:"Nhắn tin SMS",
+  prevTitle:"Bản xem trước hồ sơ",prevHelp:"Ưng rồi thì chép link, mở NFC Tools › Ghi › Thêm bản ghi › URL / URI › dán › Ghi.",
+  edit:"Sửa lại",copy:"Chép link",footView:"Thẻ NFC thú cưng in 3D bởi",makeOwn:"Tạo hồ sơ cho bé nhà bạn",
+  makeTitle:"Tạo hồ sơ cho bé",makeSub:"Điền xong, chép link rồi ghi vào thẻ bằng app NFC Tools",
+  lName:"Tên bé *",pName:"VD: Bò",lKind:"Bé là",lPhone:"Số điện thoại của chủ *",pPhone:"VD: 0359190800",hPhone:"",
+  lOwner:"Tên chủ",pOwner:"VD: Hiếu",lPic:"Ảnh đại diện",hPic:'Ô đầu tiên tự đổi theo mục "Bé là". Muốn dùng ảnh thật của bé thì mở mục bên dưới.',
+  realSum:"Dùng ảnh thật của bé",loading:"Đang tải…",pick:"📷 Chọn ảnh của bé",retry:"Thử lại",
+  hImgbb:"Ảnh sẽ được tải lên ImgBB và xem được qua link. Không bắt buộc — có thể dùng hình có sẵn.",
+  pPhoto:"https://… link ảnh của bé",hPhotoLink:"Hoặc dán link ảnh (https). Muốn bỏ ảnh thật thì bấm 1 hình có sẵn ở trên.",
+  lNote:"Lời nhắn cho người tìm thấy bé",pNote:"VD: Bé hiền, sợ tiếng xe. Có thưởng!",
+  hLimit:"Thẻ chứa được tối đa 136 ký tự. Lời nhắn và link ảnh càng ngắn càng tốt.",preview:"Xem trước",
+  writeTitle:"Ghi vào thẻ (app NFC Tools)",footMake:"Sản phẩm của",
+  steps:'<li>Mở NFC Tools → tab <b>Ghi</b> → <b>Thêm bản ghi</b></li><li>Chọn <b>URL / URI</b> → dán link vừa chép → ✓</li><li>Bấm <b>Ghi</b> → áp điện thoại vào giữa mặt trước thẻ</li><li>Nên vào <b>Khác → Đặt mật khẩu</b> để người lạ không ghi đè. Đừng chọn <b>Khóa</b> (khóa vĩnh viễn, không sửa lại được)</li>',
+  petDef:"Bé",titleSuf:" – hồ sơ thú cưng",nameDef:"Bé nhà mình",defNote:"Bạn tìm thấy mình à? Gọi giúp chủ mình với nhé, cảm ơn bạn nhiều!",
+  ownerPre:"Chủ của mình: ",smsBody:n=>"Chào bạn, mình đang giữ bé "+n+" nhà bạn!",
+  copied:"Đã chép link! Dán vào NFC Tools nhé",hold:"Giữ để chép link này:",
+  over:(n,l)=>`${n}/${l} · Dài quá ${n-l} ký tự, rút gọn lời nhắn hoặc link ảnh giúp nhé`,used:(n,l)=>`Đã dùng ${n}/${l} ký tự của thẻ`,
+  need:"Điền tên bé và số điện thoại nhé",tooLong:"Link dài quá, rút gọn lời nhắn hoặc link ảnh nhé",
+  upHint:"Ảnh sẽ được cắt vuông, nén nhỏ và tải lên, link tự điền vào ô dưới.",needHttps:"Link ảnh phải bắt đầu bằng https://",
+  opening:"Đang mở ảnh…",gotImg:"Đã nhận ảnh ✓",cantOpen:"Không mở được ảnh này",cantRead:"Không đọc được ảnh này, chọn ảnh khác nhé",
+  uploading:"Đang tải ảnh lên…",netErr:"Mạng đang lỗi, kiểm tra kết nối rồi thử lại nhé",tooMany:"Bạn tải ảnh hơi nhiều, thử lại sau ít phút",
+  upFail:"Tải ảnh không được, thử lại hoặc dùng hình có sẵn nhé",uploaded:"Đã tải lên",photoAdded:"Đã thêm ảnh của bé",
+  picNames:{"":"Theo giống đã chọn","0":"Chân chó","16":"Chân mèo","14":"Xương chó","15":"Xương cá"},realPic:"Ảnh thật của bé",
+  realRemoved:"Đã bỏ ảnh thật, dùng hình có sẵn.",usingThis:"Đang dùng ảnh này"},
+ en:{noteLbl:"A message from my owner:",call:"Call owner",zalo:"Zalo",sms:"Send a text",
+  prevTitle:"Profile preview",prevHelp:"Happy with it? Copy the link, then in NFC Tools: Write › Add a record › URL / URI › paste › Write.",
+  edit:"Edit",copy:"Copy link",footView:"3D printed NFC pet tag by",makeOwn:"Make a profile for your pet",
+  makeTitle:"Create your pet's profile",makeSub:"Fill this in, copy the link, then write it to the tag with the free NFC Tools app",
+  lName:"Pet's name *",pName:"e.g. Max",lKind:"Your pet is a",lPhone:"Owner's phone number *",pPhone:"e.g. +1 555 123 4567",
+  hPhone:"Start with + and your country code so anyone can call, text or WhatsApp you.",
+  lOwner:"Owner's name",pOwner:"e.g. Sam",lPic:"Profile picture",hPic:'The first circle follows "Your pet is a". To use a real photo of your pet, open the section below.',
+  realSum:"Use a real photo of your pet",loading:"Loading…",pick:"📷 Choose a photo",retry:"Try again",
+  hImgbb:"The photo is uploaded to ImgBB and shown through a link. Optional — you can use one of the pictures above.",
+  pPhoto:"https://… link to your pet's photo",hPhotoLink:"Or paste a photo link (https). To remove the real photo, tap one of the pictures above.",
+  lNote:"Message for whoever finds your pet",pNote:"e.g. Friendly, scared of cars. Reward!",
+  hLimit:"The tag holds up to 136 characters. Keep the message and photo link short.",preview:"Preview",
+  writeTitle:"Write it to the tag (NFC Tools app)",footMake:"Made by",
+  steps:"<li>Open NFC Tools → <b>Write</b> tab → <b>Add a record</b></li><li>Choose <b>URL / URI</b> → paste the link → ✓</li><li>Tap <b>Write</b> → hold your phone against the front of the tag</li><li>Recommended: <b>Other → Set password</b> so strangers can't overwrite it. Don't choose <b>Lock tag</b> (it's permanent, you can't edit it later)</li>",
+  petDef:"Pet",titleSuf:" – pet profile",nameDef:"Hi, I'm a pet",defNote:"Did you find me? Please call my owner. Thank you so much!",
+  ownerPre:"My owner: ",smsBody:n=>"Hi, I've found your pet "+n+"!",
+  copied:"Link copied! Paste it into NFC Tools",hold:"Press and hold to copy this link:",
+  over:(n,l)=>`${n}/${l} · ${n-l} characters too long, shorten the message or photo link`,used:(n,l)=>`Using ${n}/${l} characters of the tag`,
+  need:"Please add your pet's name and your phone number",tooLong:"The link is too long, shorten the message or photo link",
+  upHint:"The photo is cropped square, resized and uploaded; the link fills in below.",needHttps:"The photo link must start with https://",
+  opening:"Opening photo…",gotImg:"Photo added ✓",cantOpen:"Couldn't open this photo",cantRead:"Couldn't read this photo, please choose another",
+  uploading:"Uploading photo…",netErr:"Network error, check your connection and try again",tooMany:"Too many uploads, try again in a few minutes",
+  upFail:"Upload failed, try again or use one of the pictures",uploaded:"Uploaded",photoAdded:"Photo added",
+  picNames:{"":"Matches your pet","0":"Dog paw","16":"Cat paw","14":"Dog bone","15":"Fish bone"},realPic:"Your pet's photo",
+  realRemoved:"Real photo removed, using a picture instead.",usingThis:"Using this photo"}
+}[LANG];
+document.documentElement.lang = LANG;
+document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
+document.querySelectorAll("[data-p]").forEach(e => e.placeholder = T[e.dataset.p]);
+document.querySelectorAll("[data-h]").forEach(e => e.innerHTML = T[e.dataset.h]);
+if (!T.hPhone) document.getElementById("hPhone").remove();
+
 const BASE = location.origin + location.pathname;            // .../tag-nfc/thu-cung/
 const SHORT = "https://ingiday-3dprinting.github.io/p/";      // link ngan ghi vao the, /p/ tu chuyen huong
 const LIMIT = 136;                                            // NTAG213
@@ -219,9 +276,9 @@ function pawSVG(cat){
 function showView(h){
   let f;
   try{f=dec(h).split("|")}catch(e){return showMake()}
-  const [name,k,phone,owner,note,pi,ln,ph0]=f, photo=unPhoto(ph0), kind=KINDS[+k]||"Thú cưng";
-  document.title = (name||"Bé") + " – hồ sơ thú cưng";
-  $("vName").textContent = name || "Bé nhà mình";
+  const [name,k,phone,owner,note,pi,ln,ph0]=f, photo=unPhoto(ph0), kind=KINDS[+k]||KINDS[15];
+  document.title = (name||T.petDef) + T.titleSuf;
+  $("vName").textContent = name || T.nameDef;
   $("vKind").textContent = kind;
   const fallback = () => { $("vIcon").innerHTML = avatar(pi||"", k) };
   fallback();
@@ -229,12 +286,14 @@ function showView(h){
     const im = new Image(); im.alt = ""; im.onload = () => { $("vIcon").innerHTML = ""; $("vIcon").appendChild(im) }; im.src = photo;
   }
   $("vNoteLbl").classList.toggle("hide", !note);
-  $("vNote").textContent = note || "Bạn tìm thấy mình à? Gọi giúp chủ mình với nhé, cảm ơn bạn nhiều!";
-  $("vOwner").textContent = owner ? ("Chủ của mình: " + owner + (phone ? " · " + phone : "")) : (phone || "");
+  $("vNote").textContent = note || T.defNote;
+  $("vOwner").textContent = owner ? (T.ownerPre + owner + (phone ? " · " + phone : "")) : (phone || "");
   const p = phone.replace(/^\+84/,"0");
   $("vCall").href = "tel:" + phone;
-  $("vZalo").href = "https://zalo.me/" + p;
-  $("vSms").href = "sms:" + phone + (/iPhone|iPad/.test(navigator.userAgent)?"&":"?") + "body=" + encodeURIComponent("Chào bạn, mình đang giữ bé " + (name||"") + " nhà bạn!");
+  // So VN (0... hoac +84) giu nut Zalo nhu cu; so quoc te (+ khac 84) thi dung WhatsApp
+  if (/^0\d{8,10}$/.test(p)) $("vZalo").href = "https://zalo.me/" + p;
+  else { $("vZalo").classList.add("hide"); $("vWa").classList.remove("hide"); $("vWa").href = "https://wa.me/" + phone.replace(/\D/g,""); }
+  $("vSms").href = "sms:" + phone + (/iPhone|iPad/.test(navigator.userAgent)?"&":"?") + "body=" + encodeURIComponent(T.smsBody(name||""));
   $("view").classList.remove("hide"); $("make").classList.add("hide");
   if (Q.has("xt")) {                                   // chi hien khi chu mo "Xem truoc"
     $("ownerBar").classList.remove("hide");
@@ -243,8 +302,8 @@ function showView(h){
   }
 }
 async function copyLink(l){
-  try{ await navigator.clipboard.writeText(l); toast("Đã chép link! Dán vào NFC Tools nhé") }
-  catch(e){ prompt("Giữ để chép link này:", l) }
+  try{ await navigator.clipboard.writeText(l); toast(T.copied) }
+  catch(e){ prompt(T.hold, l) }
 }
 
 function upd(){
@@ -252,15 +311,15 @@ function upd(){
   $("meter").querySelector("i").style.width = pct + "%";
   $("meter").classList.toggle("full", n > LIMIT);
   $("count").classList.toggle("err", n > LIMIT);
-  $("count").textContent = n > LIMIT ? `${n}/${LIMIT} · Dài quá ${n-LIMIT} ký tự, rút gọn lời nhắn hoặc link ảnh giúp nhé` : `Đã dùng ${n}/${LIMIT} ký tự của thẻ`;
+  $("count").textContent = n > LIMIT ? T.over(n,LIMIT) : T.used(n,LIMIT);
 }
 function ok(){
-  if(!$("fName").value.trim() || $("fPhone").value.replace(/\D/g,"").length < 9){toast("Điền tên bé và số điện thoại nhé");return false}
-  if(link().length > LIMIT){toast("Link dài quá, rút gọn lời nhắn hoặc link ảnh nhé");return false}
+  if(!$("fName").value.trim() || $("fPhone").value.replace(/\D/g,"").length < 9){toast(T.need);return false}
+  if(link().length > LIMIT){toast(T.tooLong);return false}
   return true;
 }
 // ===== Khung tron xem truoc anh that =====
-const UPHINT = "Ảnh sẽ được cắt vuông, nén nhỏ và tải lên, link tự điền vào ô dưới.";
+const UPHINT = T.upHint;
 let tok = 0, retryFn = null, blobURL = "", okURL = "";   // okURL = link anh that da mo duoc
 function setState(s, t){                              // s: "" | busy | ok | err
   $("upOv").classList.toggle("hide", s !== "busy");
@@ -277,11 +336,11 @@ function loadURL(u, okText){
   const my = ++tok;
   if (!u) { retryFn = null; noImg(); setState("", UPHINT); return }
   retryFn = () => loadURL(u, okText);
-  if (!/^https:\/\//.test(u)) { noImg(); setState("err", "Link ảnh phải bắt đầu bằng https://"); return }
-  setState("busy", "Đang mở ảnh…");
+  if (!/^https:\/\//.test(u)) { noImg(); setState("err", T.needHttps); return }
+  setState("busy", T.opening);
   const im = new Image();
-  im.onload = () => { if (my === tok) { okURL = u; showImg(u); drawPics(); setState("ok", okText || "Đã nhận ảnh ✓") } };
-  im.onerror = () => { if (my === tok) { okURL = ""; noImg(); drawPics(); setState("err", "Không mở được ảnh này") } };
+  im.onload = () => { if (my === tok) { okURL = u; showImg(u); drawPics(); setState("ok", okText || T.gotImg) } };
+  im.onerror = () => { if (my === tok) { okURL = ""; noImg(); drawPics(); setState("err", T.cantOpen) } };
   im.src = u;
 }
 // Cat vuong giua anh, thu ve 400x400 JPEG, hien ngay trong khung tron roi tai len
@@ -298,26 +357,26 @@ async function pickFile(file){
     blobURL = URL.createObjectURL(blob); showImg(blobURL);
     setPhoto("");                                     // anh cu bo ra cho toi khi tai xong anh moi
     upload(blob);
-  } catch(e) { if (my === tok) { retryFn = null; setState("err", "Không đọc được ảnh này, chọn ảnh khác nhé") } }
+  } catch(e) { if (my === tok) { retryFn = null; setState("err", T.cantRead) } }
 }
 async function upload(blob){
   const my = ++tok; retryFn = () => upload(blob);
-  setState("busy", "Đang tải ảnh lên…");
+  setState("busy", T.uploading);
   try {
     let res;
     try { res = await fetch(UPLOAD, {method:"POST", headers:{"Content-Type":"image/jpeg"}, body:blob}) }
-    catch(e) { throw new Error("Mạng đang lỗi, kiểm tra kết nối rồi thử lại nhé") }
-    if (res.status === 429) throw new Error("Bạn tải ảnh hơi nhiều, thử lại sau ít phút");
+    catch(e) { throw new Error(T.netErr) }
+    if (res.status === 429) throw new Error(T.tooMany);
     const r = await res.json().catch(()=>({}));
-    if (!res.ok || !r.id) throw new Error("Tải ảnh không được, thử lại hoặc dùng hình có sẵn nhé");
+    if (!res.ok || !r.id) throw new Error(T.upFail);
     if (my !== tok) return;
-    okURL = IBB + r.id; setPhoto(okURL); setState("ok", "Đã tải lên"); toast("Đã thêm ảnh của bé");
+    okURL = IBB + r.id; setPhoto(okURL); setState("ok", T.uploaded); toast(T.photoAdded);
   } catch(e) {
-    if (my === tok) setState("err", e.message && /[à-ỹ]/i.test(e.message) ? e.message : "Tải ảnh không được, thử lại hoặc dùng hình có sẵn nhé");
+    if (my === tok) setState("err", [T.netErr,T.tooMany,T.upFail].includes(e.message) ? e.message : T.upFail);
   }
 }
 // ===== Hang anh dai dien =====
-const NAMES = {"":"Theo giống đã chọn","0":"Chân chó","16":"Chân mèo","14":"Xương chó","15":"Xương cá"};
+const NAMES = T.picNames;
 const resolve = (c, k) => { k = +k; return c !== "" ? c : (k >= 2 && k <= 14) ? String(k-1) : (k === 1 ? "16" : "0") };
 function drawPics(){
   const k = $("fKind").value, ph = $("fPhoto").value.trim(), real = !!ph && ph === okURL;
@@ -326,7 +385,7 @@ function drawPics(){
   const box = $("fPics"); box.innerHTML = "";
   if (real) {                                         // anh that dang dung = o dau tien, chon san
     const b = document.createElement("button"); b.type = "button"; b.className = "on"; b.dataset.c = "*";
-    b.setAttribute("aria-label", "Ảnh thật của bé");
+    b.setAttribute("aria-label", T.realPic);
     const im = new Image(); im.alt = ""; im.src = ph; b.appendChild(im); box.appendChild(b);
   }
   list.forEach(c => {
@@ -345,7 +404,7 @@ function showMake(){
   $("fPics").onclick = e => {
     const b = e.target.closest("button"); if (!b || b.dataset.c === "*") return;
     if ($("fPhoto").value.trim() || $("upImg").getAttribute("src")) {
-      ++tok; retryFn = null; $("fPhoto").value = ""; noImg(); setState("", "Đã bỏ ảnh thật, dùng hình có sẵn.");
+      ++tok; retryFn = null; $("fPhoto").value = ""; noImg(); setState("", T.realRemoved);
     }
     setPic(b.dataset.c);
   };
@@ -357,7 +416,7 @@ function showMake(){
     const [n,k,ph,o,no,pi,ln,photo] = dec(h).split("|");
     $("fName").value=n||""; $("fKind").value=k||0; $("fPhone").value=ph||""; $("fOwner").value=o||""; $("fNote").value=no||"";
     pic = ICONS.includes(pi||"") ? (pi||"") : "";
-    if (photo) { $("fPhoto").value = unPhoto(photo); $("fRealBox").open = true; loadURL($("fPhoto").value, "Đang dùng ảnh này") }
+    if (photo) { $("fPhoto").value = unPhoto(photo); $("fRealBox").open = true; loadURL($("fPhoto").value, T.usingThis) }
   } catch(e){} }
   setPic(pic);
   $("bPick").onclick = () => $("fFile").click();
