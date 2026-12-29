@@ -14,9 +14,9 @@ Khách chạm điện thoại vào sản phẩm là mở được trang tương 
 
 | Bộ sưu tập | Mô tả | Trang |
 |---|---|---|
-| **Thiệp Tết NFC** | Móc khóa Dê Tết (8 mẫu): người tặng tự thiết kế thiệp chúc Tết — chọn dê, nền, biểu tượng, lời chúc, vòng quay lì xì | [Tạo thiệp](https://ingiday-3dprinting.github.io/tag-nfc/de-tan-mui-2026/) |
-| **Thú cưng** | Thẻ vòng cổ / móc khóa NFC lưu hồ sơ thú cưng (tên, chủ, số điện thoại, ghi chú) | [Tạo hồ sơ](https://ingiday-3dprinting.github.io/tag-nfc/thu-cung/) |
-| **Clicky thể thao** | Móc khóa clicky NFC 6 môn. Trang cá nhân (rủ ra sân, nhật ký, huy hiệu) hoặc trang nhóm (điểm danh, lịch, quỹ, xếp hạng, album) | [Tạo trang](https://ingiday-3dprinting.github.io/tag-nfc/the-thao/) |
+| **Thiệp Tết NFC** | Móc khóa Dê Tết (8 mẫu): người tặng tự thiết kế thiệp chúc Tết — chọn dê, nền, biểu tượng, lời chúc, vòng quay lì xì | [Tạo thiệp](https://ingiday-3dprinting.github.io/de/) |
+| **Thú cưng** | Thẻ vòng cổ / móc khóa NFC lưu hồ sơ thú cưng (tên, chủ, số điện thoại, ghi chú) | [Tạo hồ sơ](https://ingiday-3dprinting.github.io/thucung/) |
+| **Clicky thể thao** | Móc khóa clicky NFC 6 môn. Trang cá nhân (rủ ra sân, nhật ký, huy hiệu) hoặc trang nhóm (điểm danh, lịch, quỹ, xếp hạng, album) | [Tạo trang](https://ingiday-3dprinting.github.io/thethao/) |
 
 ---
 
@@ -63,13 +63,14 @@ Riêng **ảnh thật của bé** (chỉ khi chủ nuôi chọn tải ảnh lên
 ## Cấu trúc thư mục
 
 ```
-tag-nfc/
-├── de-tan-mui-2026/     Thiệp Tết NFC: trình tạo thiệp + trang xem thiệp (anh/: hình 8 con dê)
-├── thu-cung/            Trang tạo và xem hồ sơ thú cưng
-└── the-thao/            Clicky thể thao: tạo, xem, sửa trang cá nhân và trang nhóm
-t/                       Đường dẫn ngắn cho link móc thể thao (tự chuyển sang tag-nfc/the-thao/)
-p/                       Đường dẫn ngắn cho link hồ sơ thú cưng (tự chuyển sang tag-nfc/thu-cung/)
-l/                       Đường dẫn ngắn cho link thiệp Tết (tự chuyển sang tag-nfc/de-tan-mui-2026/)
+index.html, m/           Trang chủ: bàn in 3D các dòng móc NFC và cách dán link
+de/                      Thiệp Tết NFC: trình tạo thiệp + trang xem thiệp (anh/: hình 8 con dê)
+thucung/                 Trang tạo và xem hồ sơ thú cưng
+thethao/                 Clicky thể thao: tạo, xem, sửa trang cá nhân và trang nhóm
+tag-nfc/                 Địa chỉ cũ, tự chuyển sang 3 trang ở trên
+t/                       Đường dẫn ngắn cho link móc thể thao (tự chuyển sang thethao/)
+p/                       Đường dẫn ngắn cho link hồ sơ thú cưng (tự chuyển sang thucung/)
+l/                       Đường dẫn ngắn cho link thiệp Tết (tự chuyển sang de/)
 ```
 
 ---
