@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+V7gR2HSycX9JL4U7JxFn+g0322t36MRvBJo30fOE2s=' 'sha256-l3sociAdKjbZAM7wBM7PQ/KYNJm57lWBKX5zPTB7bxs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://ingiday-anh.ingiday-anh.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clicky NFC thể thao</title>
 <meta name="description" content="Trang của người chơi và nhóm thể thao, mở bằng móc khóa NFC In Gì Đây: lịch chơi, điểm danh, quỹ nhóm, thành tích.">
@@ -261,6 +262,7 @@ a.dong.hanh{color:inherit;text-decoration:none}.the>.dong:focus-visible,.the>det
 <script>
 {
 /* ================= CAU HINH ================= */
+if (self !== top) { document.documentElement.style.display = "none"; throw Error("Khong mo trong khung cua web khac") }   // chan web khac nhung trang nay vao khung trong suot de lua bam
 // MAU: trang mau chi xem (/mau/nhom, /mau/ca), dung du lieu mau trong bo nho, moi thao tac ghi deu bi chan
 const MAU = (x => x === "nhom" || x === "ca" ? x : "")(new URLSearchParams(location.search).get("mau"));
 const DEMO = !!MAU || !/^(ingiday-3dprinting\.github\.io|ingiday\.id\.vn)$/.test(location.hostname);
@@ -384,7 +386,8 @@ const bangTuan = rg => { const n = new Date(), j0 = (n.getDay() + 6) % 7, p = n.
 /* ================= DU LIEU ================= */
 let S = null;                                   // {id, loai, d, dd, anh, tien, quy, q, sua}
 const cat = (s, n) => typeof s === "string" ? s.slice(0, n) : "", mang = (a, n) => Array.isArray(a) ? a.slice(0, n) : [];
-const buoiC = x => ({ gio: cat(x.gio, 5), het: cat(x.het, 5), san: cat(x.san, 120), map: laMap(x.map) ? cat(x.map, 400) : "", vt: laVT(x.vt), g: cat(x.g, 80) });
+const gioC = x => typeof x === "string" && /^([01]\d|2[0-4]):[0-5]\d$/.test(x) ? x : "";
+const buoiC = x => ({ gio: gioC(x.gio), het: gioC(x.het), san: cat(x.san, 120), map: laMap(x.map) ? cat(x.map, 400) : "", vt: laVT(x.vt), g: cat(x.g, 80) });
 function chuan(loai, d) {                       // ep kieu moi thu nhan tu may chu truoc khi ve
   d = d && typeof d === "object" ? d : {};
   const o = { mon: MON[d.mon] ? d.mon : "bong_da", ten: cat(d.ten, 40), avt: cat(d.avt, 9e6), ms: HEX(d.ms), nn: HEX(d.nn), sdt: cat(d.sdt, 16), gt: cat(d.gt, 400) };
@@ -417,7 +420,7 @@ async function goi(pt, duong, b, id, lan = 0) {
   let r; try { r = await fetch(API + duong, { method: pt, headers: h, body: b ? tho ? b : JSON.stringify(b) : undefined }) } catch (e) { throw Error("Mạng đang lỗi, thử lại nhé") }
   const j = await r.json().catch(() => ({}));
   if (tho && r.status === 502 && lan < 2) { toast("Máy chủ ảnh hơi chậm, đang thử lại lần " + (lan + 1)); await new Promise(x => setTimeout(x, 2500 * (lan + 1))); return goi(pt, duong, b, id, lan + 1) }   // 502 = ImgBB loi, anh chua luu nen gui lai duoc
-  if (!r.ok) throw Object.assign(Error({ 401: "Máy này chưa vào nhóm, tải lại trang nhé", 403: "Mật khẩu chưa đúng", 404: "Không tìm thấy trang này", 409: "Trang vừa được người khác sửa, tải lại rồi sửa tiếp nhé", 413: "Nội dung quá dài hoặc ảnh quá nặng", 423: "Chỉ người đứng tên hoặc trưởng nhóm làm được việc này", 429: "Thao tác hơi nhanh, chờ vài phút rồi thử lại" }[r.status] || "Máy chủ đang bận, thử lại nhé"), { st: r.status });
+  if (!r.ok) throw Object.assign(Error({ 401: "Máy này chưa vào nhóm, tải lại trang nhé", 403: "Mật khẩu chưa đúng", 404: "Không tìm thấy trang này", 409: "Trang vừa được người khác sửa, tải lại rồi sửa tiếp nhé", 413: "Nội dung quá dài hoặc ảnh quá nặng", 422: "Mật khẩu này dễ đoán quá, thêm chữ hoặc số khác nhé", 423: "Chỉ người đứng tên hoặc trưởng nhóm làm được việc này", 429: "Thao tác hơi nhanh, chờ vài phút rồi thử lại" }[r.status] || "Máy chủ đang bận, thử lại nhé"), { st: r.status });
   return j;
 }
 const anhNho = async (f, canh, q) => { const b = await createImageBitmap(f), k = Math.min(1, canh / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = b.width * k; c.height = b.height * k; c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
@@ -577,7 +580,7 @@ function ganCa(d) {
     if (S.dt.roi) return toast("Bốp! Điện thoại này hôm nay tính rồi, mai lại tính tiếp"); khoaMay(); S.dt.roi = true;   // moi dien thoai tinh 1 cai moi ngay, bam them chi co hieu ung
     try { const r = await api.daptay(); S.dt = { n: r.n, roi: true }; b.querySelector("i").textContent = r.n.toLocaleString("vi-VN"); b.querySelector("span").textContent = "Đã đập tay"; b.classList.add("roi"); toast("Bốp! " + goi1 + " nhận được rồi") } catch (x) { S.dt.roi = false; toast(x.message) } });
   on("[data-nk]", () => moNK(d)); on("#ghink", () => ghiNK(d)); on("[data-suaca]", () => veSua()); on("#themkn", () => { veSua(); const x = $("#kn0").closest("details"); x.open = true });
-  on("[data-hh]", e => { const x = huyHieu(d)[e.currentTarget.dataset.hh]; hop(`<div class="giua huy1${x.dat ? "" : " chua"}"><span class="mh">${I(x.i)}</span><h2>${x.t}</h2><p class="nho" style="margin-top:4px">${x.m}</p>${x.dat ? `<p style="margin-top:10px;font-weight:600;color:var(--link)">${chu ? "Bạn đã đạt" : goi1 + " đã đạt"}</p>` : `<div class="tienh"><i style="width:${x.c / x.d * 100}%"></i></div><p class="nho">${x.c} trên ${x.d}</p>`}</div><button class="nhe" data-dong style="width:100%;margin-top:12px">Đóng</button>`) });
+  on("[data-hh]", e => { const x = huyHieu(d)[e.currentTarget.dataset.hh]; hop(`<div class="giua huy1${x.dat ? "" : " chua"}"><span class="mh">${I(x.i)}</span><h2>${x.t}</h2><p class="nho" style="margin-top:4px">${x.m}</p>${x.dat ? `<p style="margin-top:10px;font-weight:600;color:var(--link)">${chu ? "Bạn đã đạt" : E(goi1) + " đã đạt"}</p>` : `<div class="tienh"><i style="width:${x.c / x.d * 100}%"></i></div><p class="nho">${x.c} trên ${x.d}</p>`}</div><button class="nhe" data-dong style="width:100%;margin-top:12px">Đóng</button>`) });
   on("#xemkx", () => { S.kx = !S.kx; ve(); scrollTo(0, 0) });
 }
 const chuXem = giau => giau ? "Đang ẩn: nhật ký, phong độ và tỉ lệ thắng chỉ mình bạn thấy. Huy hiệu vẫn hiện." : "Người quét móc xem được nhật ký, phong độ và huy hiệu. Tên sân thì không.";

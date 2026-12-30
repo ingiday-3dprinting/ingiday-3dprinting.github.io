@@ -76,3 +76,11 @@ l/                       Đường dẫn ngắn cho link thiệp Tết (tự chu
 ---
 
 © 2026 In Gì Đây - 3D Printing. Thiết kế và nội dung thuộc về shop.
+
+## Bảo mật: đọc trước khi sửa trang
+
+Ba trang `/de/`, `/thucung/`, `/thethao/` chỉ chạy đúng các đoạn script có sẵn trong trang (thẻ `Content-Security-Policy`). Sửa script dù một chữ thì phải tính lại, nếu không trang sẽ trắng:
+
+    python3 cong-cu/csp.py .
+
+Chữ do khách nhập luôn phải bọc `E(...)` hoặc `esc(...)` trước khi đưa vào `innerHTML`.
