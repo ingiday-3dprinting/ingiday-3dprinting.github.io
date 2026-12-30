@@ -87,6 +87,7 @@ canvas#conf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;
 .giay{width:min(80vw,310px);background:linear-gradient(#FFF7E2,#FCE8BF);color:#5A1010;border-radius:10px;padding:30px 24px 28px;text-align:center;box-shadow:0 24px 50px #0008,inset 0 0 0 7px #FFF7E2,inset 0 0 0 9px #C4122A;margin-bottom:16px;animation:trai .6s cubic-bezier(.2,1,.3,1);transform-origin:50% 0}@keyframes trai{from{transform:scaleY(.05);opacity:.4}}.giay .hang{display:inline-block;background:var(--do);color:#FFE9A8;border-radius:8px;padding:5px 15px;font-weight:700}.ov .giay h3{font-size:30px;line-height:1.15;color:var(--do);margin:16px 0 10px}.giay p{font-size:18px;line-height:1.45;margin:0 0 18px}.giay small{display:block;font-size:14px;color:#8A5A3B}.giay b{font-size:17px}
 .xam .p1{margin-bottom:24px}.giay+.p1{margin:0}.giay~.row{margin-top:18px}.cauz{background:#C4122A12;border-radius:14px;padding:11px 14px;font-size:16px!important;color:var(--chu)!important}
 @media (prefers-reduced-motion:reduce){.ong.lac,.ong.lac .que,.roi,.giay{animation:none}}
+.gopy{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:8px 4px;margin:-8px 0;font-size:inherit}#make .gopy{color:var(--do);font-size:15px;padding:12px}.lgy{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}.lgy button{border:0;border-radius:99px;min-height:44px;padding:8px 15px;font-weight:700;font-size:15px;background:var(--the)}.lgy [aria-pressed=true]{background:var(--do);color:#FFF3D2}
 </style>
 </head>
 <body>
@@ -96,7 +97,7 @@ canvas#conf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;
   <p class="chamo" id="chamo">Chạm để mở</p>
   <div class="duoi"><div class="demh"><span class="dem" id="vDem"></span><select id="vNgay" class="hide" aria-label="Xem thử ngày khác"><option value="">Hôm nay</option><option value="2027-01-30">23 Chạp</option><option value="2027-02-04">28 Tết</option><option value="2027-02-05">Giao thừa</option><option value="2027-02-06">Mùng 1</option><option value="2027-02-07">Mùng 2</option><option value="2027-02-15">Vía Thần Tài</option><option value="2027-02-20">Rằm tháng Giêng</option><option value="2027-06-15">Qua Tết</option></select></div>
     <div class="nutd"><button class="btn vang hide" id="vSpin">Quay lì xì</button><button class="btn que" id="vQue">Xin quẻ</button></div>
-    <div class="foot">Thiệp NFC in 3D bởi <a href="https://facebook.com/ingiday">In Gì Đây</a> · <a href="./" id="vMake">Tạo thiệp</a></div></div>
+    <div class="foot">Thiệp NFC in 3D bởi <a href="https://facebook.com/ingiday">In Gì Đây</a> · <a href="./" id="vMake">Tạo thiệp</a> · <button class="gopy" data-gopy type="button">Góp ý</button></div></div>
   <button class="loa" id="loa" type="button" aria-label="Tắt nhạc"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="song" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
   <div class="xemthu hide" id="ownerBar"><button class="btn" id="bEdit">Sửa tiếp</button><button class="btn main" id="bCopy2">Ghi vào móc</button></div>
 </section>
@@ -119,6 +120,7 @@ canvas#conf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;
       <div id="eSpinBox" class="hide"><div class="slots" id="eSlots"></div><div class="row"><button class="btn" id="eAdd">Thêm ô</button><button class="btn" id="eTry">Quay thử</button></div>
         <span class="nhan">Khả năng trúng</span><div class="odds" id="eOdds" style="margin-top:0"></div><p class="hint">Muốn ô nào dễ trúng thì đặt nhiều ô giống nhau. Người nhận quay bao nhiêu lần cũng được.</p>
         <label class="nhan" for="eSdt">Số Zalo của bạn, để người trúng nhắn nhận lì xì</label><input type="text" inputmode="tel" id="eSdt" maxlength="16" placeholder="Có thể bỏ trống" autocomplete="tel"><p class="hint" id="eSdtH">Ai quét móc cũng xem được số này.</p></div></div>
+    <p style="text-align:center;margin:22px 0 10px"><button class="gopy" data-gopy type="button">Góp ý cho trang này</button></p>
   </div>
   <div class="thanh"><div class="meter" id="meter"><i></i></div><div class="count" id="count"></div><div class="row"><button class="btn main" id="bCopy">Ghi vào móc khóa</button></div></div>
 </section>
@@ -732,6 +734,19 @@ function showView(h, xt){
   if (xt){ $("ownerBar").classList.remove("hide"); $("bCopy2").onclick = () => moGo(SHORT + "#" + h); $("bEdit").onclick = () => { if (history.state && history.state.xt) history.back(); else showMake(h) } } else $("ownerBar").classList.add("hide");
   DON = () => { LUOT++; AC.abort(); KC.dung(); $("view").querySelectorAll(".petal").forEach(e => e.remove()); document.querySelectorAll(".ov,.pop,.tamgo").forEach(e => e.remove()); clearInterval(AM.timer); AM.nhac = false; $("vSpin").classList.add("hide") };
 }
+
+// ===== Gop y gui ve shop (duong /tt/gopy cua may chu ingiday-anh, chung voi trang the thao, thu cung) =====
+function moGopY(){
+  let l = "Muốn thêm"; const o = document.createElement("div"); o.className = "tamgo";
+  o.innerHTML = `<form class="in" role="dialog" aria-label="Góp ý cho trang"><h2>Góp ý cho trang</h2><p class="hint" style="margin:0">Shop đọc từng góp ý. Nội dung thiệp của bạn không bị gửi kèm.</p><div class="lgy">${["Muốn thêm","Khó dùng","Bị lỗi","Khác"].map(x => `<button type="button" data-l="${x}" aria-pressed="${x === l}">${x}</button>`).join("")}</div>
+    <textarea maxlength="600" aria-label="Nội dung góp ý" placeholder="Bạn muốn góp ý gì?" style="min-height:120px"></textarea><label class="nhan">Số Zalo để shop trả lời, có thể bỏ trống<input type="text" inputmode="tel" maxlength="16" style="margin-top:7px"></label><div class="row"><button class="btn" type="button" data-d>Đóng</button><button class="btn main" type="submit">Gửi góp ý</button></div></form>`;
+  o.onclick = e => { const b = e.target.closest("button"); if (e.target === o || (b && "d" in b.dataset)) return o.remove(); if (b && b.dataset.l){ l = b.dataset.l; o.querySelectorAll("[data-l]").forEach(x => x.setAttribute("aria-pressed", x === b)) } };
+  o.querySelector("form").onsubmit = async e => { e.preventDefault(); const nd = o.querySelector("textarea").value.trim(), n = o.querySelector("[type=submit]"); if (nd.length < 5) return toast("Viết thêm vài chữ nữa nhé"); if (n.disabled) return; n.disabled = true; n.textContent = "Đang gửi";
+    try { if (!THU){ const r = await fetch("https://ingiday-anh.ingiday-anh.workers.dev/tt/gopy", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({l, nd, lh: o.querySelector("input").value.trim(), may: /iPhone|iPad/.test(navigator.userAgent) ? "iPhone" : /Android/.test(navigator.userAgent) ? "Android" : "Máy tính", o: "Dê Tết: " + ($("make").classList.contains("hide") ? "xem thiệp" : "tạo thiệp")})}); if (r.status === 429) throw "Bạn gửi hơi nhiều, lát nữa thử lại nhé"; if (!r.ok) throw 0 }
+      o.remove(); toast("Shop nhận được rồi, cảm ơn bạn") } catch(x){ n.disabled = false; n.textContent = "Gửi góp ý"; toast(typeof x === "string" ? x : "Chưa gửi được, thử lại nhé") } };
+  document.body.appendChild(o);
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-gopy]")) moGopY() });
 
 // ===== Trinh tao =====
 let S, sel = -1;
