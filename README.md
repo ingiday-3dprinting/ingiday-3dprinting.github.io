@@ -14,9 +14,9 @@ Khách chạm điện thoại vào sản phẩm là mở được trang tương 
 
 | Bộ sưu tập | Mô tả | Trang |
 |---|---|---|
-| **Thiệp Tết NFC** | Móc khóa Dê Tết (8 mẫu): người tặng tự thiết kế thiệp chúc Tết — chọn dê, nền, biểu tượng, lời chúc, vòng quay lì xì | [Tạo thiệp](https://ingiday-3dprinting.github.io/de/) |
-| **Thú cưng** | Thẻ vòng cổ / móc khóa NFC lưu hồ sơ thú cưng (tên, chủ, số điện thoại, ghi chú) | [Tạo hồ sơ](https://ingiday-3dprinting.github.io/thucung/) |
-| **Clicky thể thao** | Móc khóa clicky NFC 6 môn. Trang cá nhân (rủ ra sân, nhật ký, huy hiệu) hoặc trang nhóm (điểm danh, lịch, quỹ, xếp hạng, album) | [Tạo trang](https://ingiday-3dprinting.github.io/thethao/) |
+| **Thiệp Tết NFC** | Móc khóa Dê Tết (8 mẫu): người tặng tự thiết kế thiệp chúc Tết — chọn dê, nền, biểu tượng, lời chúc, vòng quay lì xì | [Tạo thiệp](https://ingiday.id.vn/de/) |
+| **Thú cưng** | Thẻ vòng cổ / móc khóa NFC lưu hồ sơ thú cưng (tên, chủ, số điện thoại, ghi chú) | [Tạo hồ sơ](https://ingiday.id.vn/thucung/) |
+| **Clicky thể thao** | Móc khóa clicky NFC 6 môn. Trang cá nhân (rủ ra sân, nhật ký, huy hiệu) hoặc trang nhóm (điểm danh, lịch, quỹ, xếp hạng, album) | [Tạo trang](https://ingiday.id.vn/thethao/) |
 
 ---
 

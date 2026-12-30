@@ -177,7 +177,7 @@ const KINDS_EN = ["Dog","Cat","Beagle","Shiba Inu","Husky","Corgi","Pug","Dalmat
 const LANG = (q => q === "vi" || q === "en" ? q : ((navigator.language || "vi").toLowerCase().startsWith("vi") ? "vi" : "en"))(new URLSearchParams(location.search).get("lang"));
 const KINDS = LANG === "vi" ? KINDS_VI : KINDS_EN;
 const T = {
- vi:{noteLbl:"Lời nhắn cho người tìm thấy bé:",call:"Gọi chủ",zalo:"Nhắn Zalo",sms:"Nhắn tin SMS",
+ vi:{soVD:" (số ví dụ)",bamVD:"Trang mẫu, đây là số ví dụ",noteLbl:"Lời nhắn cho người tìm thấy bé:",call:"Gọi chủ",zalo:"Nhắn Zalo",sms:"Nhắn tin SMS",
   prevTitle:"Bản xem trước hồ sơ",prevHelp:"Ưng rồi thì chép link, mở NFC Tools › Ghi › Thêm bản ghi › URL / URI › dán › Ghi.",
   edit:"Sửa lại",copy:"Chép link",footView:"Thẻ NFC thú cưng in 3D bởi",makeOwn:"Tạo hồ sơ cho bé nhà bạn",
   makeTitle:"Tạo hồ sơ cho bé",makeSub:"Điền xong, chép link rồi ghi vào thẻ bằng app NFC Tools",
@@ -201,7 +201,7 @@ const T = {
   upFail:"Tải ảnh không được, thử lại hoặc dùng hình có sẵn nhé",uploaded:"Đã tải lên",photoAdded:"Đã thêm ảnh của bé",
   picNames:{"":"Theo giống đã chọn","0":"Chân chó","16":"Chân mèo","14":"Xương chó","15":"Xương cá"},realPic:"Ảnh thật của bé",
   realRemoved:"Đã bỏ ảnh thật, dùng hình có sẵn.",usingThis:"Đang dùng ảnh này"},
- en:{noteLbl:"A message from my owner:",call:"Call owner",zalo:"Zalo",sms:"Send a text",
+ en:{soVD:" (example number)",bamVD:"Sample page, this is an example number",noteLbl:"A message from my owner:",call:"Call owner",zalo:"Zalo",sms:"Send a text",
   prevTitle:"Profile preview",prevHelp:"Happy with it? Copy the link, then in NFC Tools: Write › Add a record › URL / URI › paste › Write.",
   edit:"Edit",copy:"Copy link",footView:"3D printed NFC pet tag by",makeOwn:"Make a profile for your pet",
   makeTitle:"Create your pet's profile",makeSub:"Fill this in, copy the link, then write it to the tag with the free NFC Tools app",
@@ -234,7 +234,7 @@ document.querySelectorAll("[data-h]").forEach(e => e.innerHTML = T[e.dataset.h])
 if (!T.hPhone) document.getElementById("hPhone").remove();
 
 const BASE = location.origin + location.pathname;            // .../thucung/
-const SHORT = (/^(ingiday-3dprinting\.github\.io|ingiday\.id\.vn)$/.test(location.hostname) ? location.origin : "https://ingiday-3dprinting.github.io") + "/thucung/";      // link ngan ghi vao the, /p/ tu chuyen huong
+const SHORT = (/^(ingiday-3dprinting\.github\.io|ingiday\.id\.vn)$/.test(location.hostname) ? location.origin : "https://ingiday.id.vn") + "/thucung/";      // link ngan ghi vao the, /p/ tu chuyen huong
 const LIMIT = 136;                                            // NTAG213
 const PICS = ["","cho-beagle","cho-shiba","cho-husky","cho-corgi","cho-pug","cho-dom","cho-poodle",
   "meo-cam","meo-den","meo-trang","meo-xiem","meo-tam-the","meo-muop","xuong-cho","xuong-ca"]; // KHONG doi thu tu
@@ -294,8 +294,12 @@ function showView(h){
   if (/^0\d{8,10}$/.test(p)) $("vZalo").href = "https://zalo.me/" + p;
   else { $("vZalo").classList.add("hide"); $("vWa").classList.remove("hide"); $("vWa").href = "https://wa.me/" + phone.replace(/\D/g,""); }
   $("vSms").href = "sms:" + phone + (/iPhone|iPad/.test(navigator.userAgent)?"&":"?") + "body=" + encodeURIComponent(T.smsBody(name||""));
+  if (Q.has("mau")) {                                  // trang mau /mau/thucung: so vi du, bam vao khong goi that
+    $("vOwner").textContent += T.soVD;
+    ["vCall","vZalo","vWa","vSms"].forEach(i => { $(i).href = "#" + h; $(i).onclick = e => { e.preventDefault(); toast(T.bamVD) } });
+  }
   $("view").classList.remove("hide"); $("make").classList.add("hide");
-  if (Q.has("xt")) {                                   // chi hien khi chu mo "Xem truoc"
+  if (Q.has("xt") && !Q.has("mau")) {                                   // chi hien khi chu mo "Xem truoc"
     $("ownerBar").classList.remove("hide");
     $("bCopy2").onclick = () => copyLink(SHORT + "#" + h);
     $("bEdit").onclick = () => { location.href = BASE + "?sua=1#" + h };
