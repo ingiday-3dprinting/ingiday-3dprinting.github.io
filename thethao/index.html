@@ -408,11 +408,14 @@ const toi = d => { const n = new Date(), a = iso(n), h = n.toTimeString().slice(
 
 /* ================= MAY CHU ================= */
 const tk = () => S && nho("tt_tk_" + S.id);
-async function goi(pt, duong, b, id) {
+// ImgBB thinh thoang chua kip co anh vua tai: hinh loi thi tu mo lai sau 1,5 - 3 - 6 giay
+addEventListener("error", e => { const i = e.target, n = i && i.tagName === "IMG" && /^https:\/\/i\.ibb\.co\//.test(i.src) ? +i.dataset.lai || 0 : 9; if (n < 3) { i.dataset.lai = n + 1; setTimeout(() => { i.src = i.src.split("?")[0] + "?l=" + (n + 1) }, 1500 * 2 ** n) } }, true);
+async function goi(pt, duong, b, id, lan = 0) {
   const h = {}, t = id ? nho("tt_tk_" + id) : ""; if (t) h["X-Phien"] = t; const km = id ? nho("tt_may_" + id) : ""; if (km) h["X-May"] = km;
   const tho = b instanceof Blob; if (b) h["Content-Type"] = tho ? "image/jpeg" : "application/json";
   let r; try { r = await fetch(API + duong, { method: pt, headers: h, body: b ? tho ? b : JSON.stringify(b) : undefined }) } catch (e) { throw Error("Mạng đang lỗi, thử lại nhé") }
   const j = await r.json().catch(() => ({}));
+  if (tho && r.status === 502 && lan < 2) { toast("Máy chủ ảnh hơi chậm, đang thử lại lần " + (lan + 1)); await new Promise(x => setTimeout(x, 2500 * (lan + 1))); return goi(pt, duong, b, id, lan + 1) }   // 502 = ImgBB loi, anh chua luu nen gui lai duoc
   if (!r.ok) throw Object.assign(Error({ 401: "Máy này chưa vào nhóm, tải lại trang nhé", 403: "Mật khẩu chưa đúng", 404: "Không tìm thấy trang này", 409: "Trang vừa được người khác sửa, tải lại rồi sửa tiếp nhé", 413: "Nội dung quá dài hoặc ảnh quá nặng", 423: "Chỉ người đứng tên hoặc trưởng nhóm làm được việc này", 429: "Thao tác hơi nhanh, chờ vài phút rồi thử lại" }[r.status] || "Máy chủ đang bận, thử lại nhé"), { st: r.status });
   return j;
 }

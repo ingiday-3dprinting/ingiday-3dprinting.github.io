@@ -283,7 +283,7 @@ function showView(h){
   const fallback = () => { $("vIcon").innerHTML = avatar(pi||"", k) };
   fallback();
   if (photo && /^https:\/\//.test(photo)) {
-    const im = new Image(); im.alt = ""; im.onload = () => { $("vIcon").innerHTML = ""; $("vIcon").appendChild(im) }; im.src = photo;
+    const im = new Image(); im.alt = ""; im.onload = () => { $("vIcon").innerHTML = ""; $("vIcon").appendChild(im) }; let lan = 0; im.onerror = () => { if (lan < 3 && /^https:\/\/i\.ibb\.co\//.test(photo)) setTimeout(() => { im.src = photo + "?l=" + lan }, 1500 * 2 ** lan++) }; im.src = photo;
   }
   $("vNoteLbl").classList.toggle("hide", !note);
   $("vNote").textContent = note || T.defNote;
@@ -368,8 +368,13 @@ async function upload(blob){
   setState("busy", T.uploading);
   try {
     let res;
-    try { res = await fetch(UPLOAD, {method:"POST", headers:{"Content-Type":"image/jpeg"}, body:blob}) }
-    catch(e) { throw new Error(T.netErr) }
+    for (let lan = 0; ; lan++) {                       // 502 = ImgBB loi: cho 2,5 roi 5 giay, tu gui lai toi da 2 lan
+      try { res = await fetch(UPLOAD, {method:"POST", headers:{"Content-Type":"image/jpeg"}, body:blob}) }
+      catch(e) { throw new Error(T.netErr) }
+      if (res.status !== 502 || lan > 1) break;
+      await new Promise(r => setTimeout(r, 2500 * (lan + 1)));
+      if (my !== tok) return;
+    }
     if (res.status === 429) throw new Error(T.tooMany);
     const r = await res.json().catch(()=>({}));
     if (!res.ok || !r.id) throw new Error(T.upFail);
